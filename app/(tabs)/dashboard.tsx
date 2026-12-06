@@ -20,7 +20,6 @@ import SettingsService from '../../services/settings/SettingsService';
 import { UnitConverter } from '../../utils/unitConversion';
 import { DataProcessor, ProcessedOBDData } from '../../utils/dataProcessing';
 import { useLiveOBDData } from '../../hooks/useLiveOBDData';
-import { useSelector } from 'react-redux';
 
 const { width } = Dimensions.get('window');
 
@@ -45,8 +44,6 @@ export default function DashboardScreen() {
   // Initialize the live OBD data hook to sync with Redux
   useLiveOBDData();
   
-  // Get odometer data from Redux store (shared with fraud detection)
-  const reduxOdometer = useSelector((state: any) => state.data?.liveData?.odometer);
   
   // --- State Management ---
   const [liveData, setLiveData] = useState<LiveDataState>({
@@ -323,7 +320,7 @@ export default function DashboardScreen() {
             <View style={styles.metricCard}>
               <MaterialIcons name="speed" size={20} color="#8E44AD" />
               <Text style={styles.metricLabel}>Odometer</Text>
-              <Text style={styles.metricValue}>{getValueWithUnit(liveData.odometer) || (reduxOdometer ? `${Math.round(reduxOdometer)} km` : '---')}</Text>
+              <Text style={styles.metricValue}>{getValueWithUnit(liveData.odometer)}</Text>
             </View>
             <View style={styles.metricCard}>
               <Ionicons name="thermometer" size={20} color="#FF6B35" />
