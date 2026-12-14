@@ -65,6 +65,7 @@ SafeAreaProvider
 - **Two screens are wired up but commented out in the tab layout:** `terminal` and `pid-test`. Corresponding files exist at project root: `terminal.tsx`, `pid-test.tsx` — currently orphaned/inactive but (CORRECTION after reading them in REF-015: every line of both files was commented out — inert, not real code; both since deleted). Likely debug/dev tooling. **Classification: TECHNICAL DEBT** — not touching until scoped.
 
 ### 2.4 State management
+> **STALE (pre-refactor snapshot).** Current state: three slices `connection`, `data`, `vehicle`; only `vehicle` is persisted; `connectionReducer.ts`/`dataReducer.ts` are TypeScript; `settingsReducer.js`, `dataActions.js` and the connection/data `.d.ts` files are deleted (REF-009, REF-023C/D, REF-038). Only `vehicleReducer.js` + `.d.ts` remain JS (REF-039 deferred). Text below kept for history.
 - Redux Toolkit (`store/index.ts`), `configureStore` + `combineReducers`.
 - Reducers: `connection`, `data`, `settings` (persisted), `vehicle` (persisted).
 - `redux-persist` config:
@@ -621,7 +622,8 @@ Four files are now confirmed or strongly suspected dead for the **same underlyin
 - Side findings logged, not fixed: BUG-012 (white cards in dark mode), TD-022 (deprecated `SafeAreaView`, unused locals), Dashboard "Recent Activity" is hardcoded mock (Section 11). Note: the Dashboard calls `SettingsService.loadSettings()` on every focus, which now also emits `'settingsLoaded'` (consumed by `ThemeProvider` since BUG-011's fix) — idempotent, harmless.
 
 ### Ad-hoc fix BUG-012: make the Dashboard cards follow the theme (queued after REF-024)
-- Status: PROPOSED (block-aware script and verification given; awaiting the user's result)
+- Status: DONE (2026-12-14; user approved and asked to commit — taken as visual check passed)
+- Applied: exactly the nine replacements below via block-anchored edits; `git diff --stat` 9+/9-; CRLF preserved; `npx tsc --noEmit` reports nothing for `dashboard.tsx`; `npm test` 93/93 across 9 suites. `theme.dark`, `colors.card/text/border` confirmed present in both themes (`contexts/ThemeContext.tsx`). Note: `actionCard`'s border colour is overridden inline by `action.color`, unchanged.
 - Plan: in `createStyles` of `app/(tabs)/dashboard.tsx`, replace hard-coded colors with theme colors, scoped per style block by a block-aware script (the same literal `'#FFFFFF'` appears in several blocks, so line-only anchors would be ambiguous): `actionCard`/`activityCard`/`statusCard`/`statusCardInactive` background → `theme.colors.card`; `actionTitle`/`activityText` color → `theme.colors.text`; `activityItem` border → `theme.colors.border`; `statusCardInactive` border → `theme.colors.border`; `statusCardActive` background → a translucent red in dark mode (`theme.dark ? 'rgba(255,59,48,0.15)' : '#FFF5F5'`). Shadows and the red active border stay.
 - Verify: Dashboard in dark mode and light mode — Quick Actions, Recent Activity and Check Engine cards follow the theme; MIL active state still clearly visible (demo scenario).
 - Commit message (prepared): `fix(dashboard): theme the Quick Actions, Recent Activity and Check Engine cards (BUG-012)`
@@ -670,7 +672,7 @@ See the **CURRENT TASK** block at the end of this file and the progress snapshot
 | Phase 2 — Low-risk cleanup | COMPLETE — REF-006 through REF-015 done, plus REF-035 added during Phase 3 (REF-010 expanded to 3 files and absorbed REF-011; REF-031/032/033 added mid-process). Leftovers deferred to Phase 8: REF-015B |
 | Phase 3 — Service/business logic (REF-016–020) | COMPLETE — REF-016, REF-017, REF-018 (decision only), REF-019/020/020B done. Note REF-016 (BUG-003) now has two independent confirmations of the wrong `activeProfile` field name |
 | Phase 4 — State management (REF-021–023, plus REF-022B, REF-036–038) | COMPLETE — reducers trimmed to live cases (data 28→1, connection 21→4), unused `settings` slice removed, connection and data reducers converted to TypeScript. REF-039 (vehicle reducer) deferred to the feature-completion initiative |
-| Phase 5 — Screen-level (REF-024–026) | IN PROGRESS — REF-024 done; BUG-012 (dark-mode Dashboard cards) next, then REF-025/026 |
+| Phase 5 — Screen-level (REF-024–026) | IN PROGRESS — REF-024 done; BUG-012 (dark-mode Dashboard cards) done; REF-025 next, then REF-026 |
 | Phase 6 — Component/UI | NOT SCOPED |
 | Phase 7 — Native/infrastructure | NOT SCOPED — `android/` never inspected |
 | Phase 8 — Cleanup (REF-027, 028) | NOT STARTED |
@@ -813,7 +815,7 @@ Every file removed during this refactor, with the task that removed it and why. 
 | `store/reducers/dataReducer.js`, `dataReducer.d.ts` | REF-023D | Replaced by `dataReducer.ts` |
 
 **Still present and still dead/unread (candidates for later tasks):** root-level scratch files (REF-028), commented-out tab entries in `app/(tabs)/_layout.tsx` (REF-015B), stale `tsconfig.json` include entry (REF-027). **Verification sweep (PASSED this session):** a single PowerShell script (`Test-Path` over all 30 deleted paths + the two `.ts` reducers) reported `All 30 deleted files are confirmed gone.` and `connectionReducer.ts exists: True`, `dataReducer.ts exists: True`. This confirms every deletion in the ledger above (note: `utils/validators.js` and `utils/fraudValidators.ts` were not part of the sweep — they are kept as scaffolding unless the user said otherwise).
-**Known follow-ups not yet scheduled:** `utils/formatters.js` (was used by deleted export files — check for remaining importers), `utils/storage.js` and other `utils/*.js` files (unread; same legacy-generation suspects).
+**Known follow-ups not yet scheduled:** none for `utils/` — the `utils/*` audit was done as REF-040 and the four unused files were deleted in REF-041 (see ledger above); `validators.js` and `fraudValidators.ts` are kept as scaffolding (Section 11).
 
 ---
 
@@ -857,10 +859,9 @@ The refactor deliberately did not build new behavior. These items are the work t
 
 ## NEXT: CURRENT TASK
 
-**Handed over to Claude Code on 2026-12-14.** Phases 0–4 COMPLETE (REF-039 deferred); Phase 5: REF-024 DONE and committed. Ad-hoc BUG-005, BUG-006, BUG-011 fixed. 93/93 tests.
+**Handed over to Claude Code on 2026-12-14.** Phases 0–4 COMPLETE (REF-039 deferred); Phase 5: REF-024 DONE and committed. Ad-hoc BUG-005, BUG-006, BUG-011, BUG-012 fixed. 93/93 tests.
 
-**CURRENT TASK: BUG-012 — make the Dashboard cards follow the theme** (status PROPOSED; not yet applied; see its Task Log entry).
-In `createStyles` of `app/(tabs)/dashboard.tsx`, per style block (the literal `'#FFFFFF'` appears in several blocks, so edit per block): `actionCard.backgroundColor`, `activityCard.backgroundColor`, `statusCard.backgroundColor`, `statusCardInactive.backgroundColor` → `theme.colors.card`; `actionTitle.color`, `activityText.color` → `theme.colors.text`; `activityItem.borderBottomColor`, `statusCardInactive.borderColor` → `theme.colors.border`; `statusCardActive.backgroundColor` → `theme.dark ? 'rgba(255, 59, 48, 0.15)' : '#FFF5F5'`. Nine single-line replacements, each exactly once.
-Verify: Problems panel clean; `npm test` 93/93 (sanity); Dashboard in dark AND light mode (Quick Actions, Recent Activity, Check Engine cards follow the theme; Check Engine active state in a demo scenario still clearly visible).
-Commit message: `fix(dashboard): theme the Quick Actions, Recent Activity and Check Engine cards (BUG-012)`
-**REMAINING AFTER THIS (in order):** REF-025 (PID list consolidation in `OBDIIService.startLiveData`, plan mode + characterization first), REF-026 (inert Settings toggles — needs the user's per-toggle decision), Phase 8 housekeeping (REF-015B, REF-027, REF-028 — ask which scratch files to keep, REF-034), TD-022 (deprecated `SafeAreaView`), read `app/reports.tsx`, Phase 7 (native `android/` inspection), Phase 9 (REF-029 build verification, REF-030 smoke test).
+BUG-012 DONE and committed (2026-12-14).
+
+**CURRENT TASK: REF-025 — PID list consolidation in `OBDIIService.startLiveData`** (TD-010; planning: read code, write characterization tests first, present plan, wait for approval).
+**REMAINING AFTER THIS (in order):** REF-026 (inert Settings toggles — needs the user's per-toggle decision), Phase 8 housekeeping (REF-015B, REF-027, REF-028 — ask which scratch files to keep, REF-034), TD-022 (deprecated `SafeAreaView`), read `app/reports.tsx`, Phase 7 (native `android/` inspection), Phase 9 (REF-029 build verification, REF-030 smoke test).

@@ -544,7 +544,7 @@ const createStyles = (theme: any) => StyleSheet.create({
  },
  actionCard: {
   width: (width - 52) / 2,
-  backgroundColor: '#FFFFFF',
+  backgroundColor: theme.colors.card,
   borderRadius: 12,
   padding: 16,
   alignItems: 'center',
@@ -568,11 +568,11 @@ const createStyles = (theme: any) => StyleSheet.create({
  actionTitle: {
   fontSize: 14,
   fontWeight: '600',
-  color: '#000000',
+  color: theme.colors.text,
  },
 
  activityCard: {
-  backgroundColor: '#FFFFFF',
+  backgroundColor: theme.colors.card,
   borderRadius: 12,
   padding: 16,
   shadowColor: '#000',
@@ -587,13 +587,13 @@ const createStyles = (theme: any) => StyleSheet.create({
   alignItems: 'center',
   paddingVertical: 12,
   borderBottomWidth: 1,
-  borderBottomColor: '#F2F2F7',
+  borderBottomColor: theme.colors.border,
  },
 
  activityText: {
   flex: 1,
   fontSize: 14,
-  color: '#000000',
+  color: theme.colors.text,
   marginLeft: 12,
 
  },
@@ -608,7 +608,7 @@ const createStyles = (theme: any) => StyleSheet.create({
   },
   statusCard: {
     flex: 1,
-    backgroundColor: '#FFFFFF',
+    backgroundColor: theme.colors.card,
     padding: 16,
     borderRadius: 12,
     alignItems: 'center',
@@ -621,11 +621,11 @@ const createStyles = (theme: any) => StyleSheet.create({
   },
   statusCardActive: {
     borderColor: '#FF3B30',
-    backgroundColor: '#FFF5F5',
+    backgroundColor: theme.dark ? 'rgba(255, 59, 48, 0.15)' : '#FFF5F5',
   },
   statusCardInactive: {
-    borderColor: '#E5E5EA',
-    backgroundColor: '#FFFFFF',
+    borderColor: theme.colors.border,
+    backgroundColor: theme.colors.card,
   },
   statusLabel: {
     fontSize: 14,
