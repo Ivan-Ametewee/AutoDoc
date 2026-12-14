@@ -1996,21 +1996,10 @@ class OBDIIService extends EventEmitter {
     
 
     // Get dashboard PIDs
-    const dashboardPIDs = [
-      'ENGINE_RPM',
-      'VEHICLE_SPEED',
-      'ENGINE_COOLANT_TEMP',
-      'ENGINE_LOAD',
-      'THROTTLE_POSITION',
-      'FUEL_LEVEL'
-    ];
+    const dashboardPIDs = PIDDefinitions.getDashboardPIDs().map(pid => pid.name);
 
     // Get fraud detection PIDs
-    const fraudDetectionPIDs = [
-      'DISTANCE_SINCE_CODES_CLEARED',
-      'DISTANCE_WITH_MIL_ON',
-      'RUNTIME_SINCE_ENGINE_START'
-    ];
+    const fraudDetectionPIDs = PIDDefinitions.getFraudDetectionPIDs().map(pid => pid.name);
 
     // Combine all PIDs to poll
     const allPIDs = [...dashboardPIDs, ...fraudDetectionPIDs];

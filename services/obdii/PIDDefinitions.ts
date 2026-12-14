@@ -455,7 +455,7 @@ export class PIDDefinitions {
   }
 
   /**
-   * Get PIDs for real-time dashboard display
+   * Get PIDs polled for real-time dashboard display (used by OBDIIService.startLiveData)
    */
   public static getDashboardPIDs(): PIDDefinition[] {
     const dashboardPIDNames = [
@@ -464,17 +464,7 @@ export class PIDDefinitions {
       'ENGINE_COOLANT_TEMP',
       'ENGINE_LOAD',
       'THROTTLE_POSITION',
-      'FUEL_LEVEL',
-      'INTAKE_AIR_TEMP',
-      'MAF_RATE',
-      'CONTROL_MODULE_VOLTAGE',
-      'ODOMETER_STANDARD', // For vehicles that support standard odometer PID
-      'ODOMETER', // Generic odometer alias
-      'VEHICLE_ODOMETER', // Vehicle odometer alias
-      'TOTAL_DISTANCE', // Total distance traveled
-      'TOTAL_DISTANCE_TRAVELED', // Alternative total distance
-      'DISTANCE_SINCE_CODES_CLEARED', // Alternative distance reading
-      'DISTANCE_WITH_MIL_ON' // Alternative distance reading
+      'FUEL_LEVEL'
     ];
     
     return dashboardPIDNames
