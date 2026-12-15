@@ -959,8 +959,8 @@ The refactor deliberately did not build new behavior. These items are the work t
 
 ## NEXT: CURRENT TASK
 
-**Overnight run 2026-12-14/15 (Claude Code, autonomous).** Done and committed: BUG-012, REF-025, REF-026 (all three verified on the emulator), REF-015B, REF-027, BUG-013, REF-034, TD-022 part 1. Tests 104/104 (11 suites). See `MORNING_NOTES.md` for the summary and questions.
+**Day session 2026-12-15 (Claude Code, autonomous; user away until the evening).** User answers applied: REF-028 done (all scratch files deleted), TD-024 done (`newArchEnabled` true), broken AVD `Pixel_8_API_34-2` deleted (keep `Claude_Pixel_8_API_34` for emulator checks), `services/alerts/` kept (user plans in-app alerts + notifications). Pushed to `origin/trial`. Then BUG-014 and BUG-015 fixed and verified on the emulator. Tests 104/104 (11 suites).
 
-**CURRENT TASK: none in progress.** Waiting for the user's answers (REF-028 scratch files, TD-024 `newArchEnabled`).
+**Open question for the user:** commit `cb92073` (BUG-012, already pushed) still carries a `Co-Authored-By` trailer from before attribution was disabled; removing it needs a history rewrite + force-push of `trial` — only on the user's explicit OK. Also: GitHub reports the repo moved to `Ivan-Ametewee/AutoDoc.git` (old URL redirects; remote not changed).
 
-**SUGGESTED NEXT (in order):** BUG-014 (Diagnostics DTC cards in dark mode; small, same pattern as BUG-012) -> REF-028 once answered -> TD-025 (Jest worker leak) -> TD-026 (template leftovers audit) -> finish REF-030 manual pass and REF-029 release build -> TD-022 part 2 (SafeAreaView swap; UI decision) -> parked items (REF-039, `npm audit`, TD-021, Sec. 11).
+**SUGGESTED NEXT (in order):** TD-025 (Jest worker leak) -> TD-026 (template leftovers audit) -> TD-022 part 2 (SafeAreaView / status-bar overlap on Android; UI decision, see BUG-015 note) -> finish REF-030 manual pass and REF-029 release build -> parked items (REF-039, `npm audit`, TD-021, Sec. 11 incl. the user's alerts + notifications feature).

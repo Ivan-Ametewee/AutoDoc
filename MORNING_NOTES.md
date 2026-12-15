@@ -1,3 +1,20 @@
+# Evening update (2026-12-15, day session)
+
+Your answers were applied, and everything below is pushed to `origin/trial`:
+- `a52554d` REF-028: all root scratch files deleted.
+- `d4a54e9` TD-024: `app.json` now has `newArchEnabled: true`, matching Android (and iOS).
+- `47ea95d` BUG-014: Diagnostics follows the theme. Checked in dark mode (all 4 tabs, search, details modal) and in light mode.
+- `fd8829b` **BUG-015 (new):** the DTC-details modal couldn't be closed on Android. Back did nothing, and the X sat under the status bar. Both work now (checked on the emulator).
+- I deleted your broken AVD `Pixel_8_API_34-2` (10.7 GB). `Claude_Pixel_8_API_34` stays for checks. I kept `services/alerts/` for your alerts and notifications work.
+
+**Questions:**
+1. Commit `cb92073` (BUG-012, already pushed) still has a `Co-Authored-By` line from before you turned attribution off. Removing it means rewriting history and force-pushing `trial`. Should I do that?
+2. GitHub says the repo moved to `Ivan-Ametewee/AutoDoc.git`. The old URL redirects. Should I point `origin` at the new URL?
+
+**Heads-up:** the emulator is slow when free RAM is low; it ran with about 1.4 GB free today. Metro on this machine also doesn't reliably pick up edits, so I restart it with `-c` before each check.
+
+---
+
 # Morning notes: overnight run 2026-12-14/15
 
 ## ❓ Questions for you (I stopped on these; everything else I decided myself)
