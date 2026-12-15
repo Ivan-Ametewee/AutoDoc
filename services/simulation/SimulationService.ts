@@ -47,8 +47,6 @@ class SimulationService {
     mockDataGenerator.setDrivingScenario(mockScenario);
     
     
-    // Initialize vehicle state. Assuming initialize method exists on VehicleSimulator
-    // this.vehicleSimulator.initialize(); 
     
     // Send initial data immediately for better UX
     this.updateSimulation();
@@ -127,7 +125,6 @@ class SimulationService {
       
       // **FIXED**: Correctly assign to `this.currentScenario`
       this.currentScenario = scenario; 
-      // Assuming `setScenario` exists on VehicleSimulator
       
       this.notifyCallbacks('scenario_changed', { 
         scenario: scenario,

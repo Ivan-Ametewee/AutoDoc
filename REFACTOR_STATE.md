@@ -645,6 +645,13 @@ Four files are now confirmed or strongly suspected dead for the **same underlyin
 - Verification: `npx tsc --noEmit` nothing for `settings.tsx`; `npm test` 102/102; CRLF preserved. Visual check pending.
 - Commit message: `fix(settings): hide or mark as coming soon the settings that have no effect yet (REF-026, TD-016)`
 
+### REF-015B: Remove commented-out `terminal`/`pid-test` tab blocks and stale `VehicleSimulator` comments
+- Status: DONE (2026-12-15, overnight run; comment-only change, decided autonomously per the user's overnight instructions)
+- What changed: `app/(tabs)/_layout.tsx` -31 lines (the whole `{/* <Tabs.Screen name="terminal" ... name="pid-test" ... */}` block plus its trailing blank line); `services/simulation/SimulationService.ts` -3 lines (two comments about `vehicleSimulator.initialize()` and one about `VehicleSimulator.setScenario`). Line-anchored script that asserted each block's first and last line before cutting; CRLF preserved.
+- Verification: `npm test` 102/102; `npx tsc --noEmit` nothing for either file; grep for `vehicleSimulator|pid-test|"terminal"` in both files empty.
+- Note: Jest now prints "A worker process has failed to exit gracefully" at the end of the run (tests still pass) — see TD-025.
+- Commit message: `chore: remove commented-out terminal/pid-test tabs and stale VehicleSimulator comments (REF-015B)`
+
 ### HANDOVER: remaining work passed to Claude Code in the user's editor (2026-12-14)
 - Up to and including REF-024 the refactor was run in a chat session that handed the user scripts to run; from here on the assistant works directly in the repo (it can edit files, run `npm test`, and edit this file itself). This file, `CLAUDE.md` and the two analysis documents (`DTC_SCANNING_ANALYSIS.md`, `ELM327_REFACTOR_SUMMARY.md`) are the only memory — a handover prompt was prepared (`HANDOVER_PROMPT.md`).
 - State at handover: Phases 0–4 complete, Phase 5 partly done (REF-024 committed); BUG-012 (dark-mode Dashboard cards) proposed but NOT yet applied; REF-025, REF-026, Phase 8 housekeeping, Phase 7 and Phase 9 remain. 93/93 tests.

@@ -84,37 +84,6 @@ export default function TabLayout() {
         }}
       />
 
-      {/* <Tabs.Screen
-        name="terminal"
-        options={{
-          title: 'Terminal',
-          headerTitle: 'ELM327 Terminal',
-          tabBarIcon: ({ color, size, focused }) => (
-            <Ionicons
-              name="terminal"
-              size={focused ? size + 2 : size}
-              color={color}
-            />
-          ),
-          headerShown: false
-        }}
-      />
-
-      <Tabs.Screen
-        name="pid-test"
-        options={{
-          title: 'PID Test',
-          headerTitle: 'PID Discovery',
-          tabBarIcon: ({ color, size, focused }) => (
-            <Ionicons
-              name="flask"
-              size={focused ? size + 2 : size}
-              color={color}
-            />
-          ),
-        }}
-      /> */}
-
       <Tabs.Screen
         name="history"
         options={{
