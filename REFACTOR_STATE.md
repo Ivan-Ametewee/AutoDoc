@@ -291,7 +291,7 @@ Four files are now confirmed or strongly suspected dead for the **same underlyin
 |---|---|---|---|
 | TD-001 | TECHNICAL DEBT | `App.js` / `index.js` at root are dead code (unreachable, reference nonexistent `src/` tree) | Flagged, unconfirmed by user, not actioned |
 | TD-002 | TECHNICAL DEBT | ~900 lines of commented-out dead code at top of `app/index.tsx` | Flagged, not actioned |
-| TD-003 | TECHNICAL DEBT | Root-level scratch files: `logs.txt`, `mode6.csv`, `mode6.xlsx`, `temp1.txt`–`temp6.txt`, `test-realtime-fraud.js`, `pid-test.tsx`, `terminal.tsx` | Flagged, not actioned |
+| TD-003 | TECHNICAL DEBT | Root-level scratch files: `logs.txt`, `mode6.csv`, `mode6.xlsx`, `temp1.txt`–`temp6.txt`, `test-realtime-fraud.js`, `pid-test.tsx`, `terminal.tsx` | **RESOLVED** — tsx files deleted in REF-015, the rest in REF-028 (2026-12-15) |
 | TD-004 | TECHNICAL DEBT (upgraded from REFACTORING OPPORTUNITY — now high-confidence, not just suspected) | `services/export/ExportService.js` and `store/actions/dataActions.js` are dead legacy files (see Section 4A for evidence). Live counterparts are the `.ts` versions. `ExportService.js`'s missing npm dependencies (`react-native-fs`, `react-native-share`) also make it a latent BUILD ISSUE if anyone ever imports it. | Confirmed dead by evidence; NOT yet deleted — awaiting a dedicated, confirmed task per refactor rules |
 | TD-005 | RESOLVED — REFACTORING OPPORTUNITY (dead code confirmed) | WiFi side: `WiFiService.ts` (low-level) wrapped by `WiFiManager.ts` (higher-level), both legitimately live at different call sites — a real, working two-layer design, not debt. Bluetooth side: `BluetoothService.ts` used directly everywhere; `BluetoothManager.ts` confirmed dead via codebase-wide grep (only self-references and the fully-commented-out `app/index.tsx` block reference it). | Confirmed dead, not yet actioned — candidate for a Phase 2 cleanup task alongside `DTCCodes.js`'s consumer question and the other confirmed-unused-but-not-broken files |
 | TD-006 | REFACTORING OPPORTUNITY | Mixed JS/TS in `store/reducers/` (hand-written `.d.ts` next to `.js` reducers) and `store/index.ts`'s `as unknown as` casts | **Resolved for the connection and data reducers (REF-023C/D: converted to TypeScript, `.d.ts` files and casts removed); vehicle `.d.ts` phantom fields removed (REF-023B); the vehicle reducer's own conversion and its remaining `.d.ts` drift are deferred with REF-039 (feature-completion initiative)** |
@@ -696,6 +696,11 @@ Four files are now confirmed or strongly suspected dead for the **same underlyin
 - **REF-030 (smoke test) — PARTIAL, emulator, demo mode, current bundle:** start screen; Dashboard (live values update; light and dark); Settings (light and dark, REF-026 rows); Diagnostics DTC tab renders a DTC list (BUG-014 seen); History renders (mock). Not walked: Diagnostics Systems/Live Data/Search tabs, alerts, reports, vehicle-profile, fraud-detection, export, Bluetooth/Wi-Fi with real hardware. Checklist for the user is in `MORNING_NOTES.md`.
 - **Emulator state left behind:** AVD `Claude_Pixel_8_API_34` (created by me); app theme set back to Auto; app's Bluetooth permissions revoked/denied during BUG-013 testing (re-grant on next prompt).
 
+### REF-028: Remove root-level scratch files (TD-003)
+- Status: DONE (2026-12-15). User decision (morning answers): "All the root scratch files can go."
+- Deleted: `logs.txt`, `mode6.csv`, `mode6.xlsx`, `temp1.txt`–`temp6.txt` (untracked, git-ignored; not recoverable) and `test-realtime-fraud.js` (tracked, `git rm`). Evidence before deleting: no reference in any root `.json/.js/.ts`. Verified with `Test-Path` (all False). Tests unchanged.
+- Commit message: `chore: remove root-level scratch files (REF-028)`
+
 ### HANDOVER: remaining work passed to Claude Code in the user's editor (2026-12-14)
 - Up to and including REF-024 the refactor was run in a chat session that handed the user scripts to run; from here on the assistant works directly in the repo (it can edit files, run `npm test`, and edit this file itself). This file, `CLAUDE.md` and the two analysis documents (`DTC_SCANNING_ANALYSIS.md`, `ELM327_REFACTOR_SUMMARY.md`) are the only memory — a handover prompt was prepared (`HANDOVER_PROMPT.md`).
 - State at handover: Phases 0–4 complete, Phase 5 partly done (REF-024 committed); BUG-012 (dark-mode Dashboard cards) proposed but NOT yet applied; REF-025, REF-026, Phase 8 housekeeping, Phase 7 and Phase 9 remain. 93/93 tests.
@@ -743,7 +748,7 @@ See the **CURRENT TASK** block at the end of this file and the progress snapshot
 | Phase 5 — Screen-level (REF-024–026) | COMPLETE — REF-024, BUG-012, REF-025, REF-026 done and verified on the emulator |
 | Phase 6 — Component/UI | NOT SCOPED |
 | Phase 7 — Native/infrastructure | INSPECTED (read-only) — permissions OK via library manifests; TD-024 `newArchEnabled` drift needs a decision |
-| Phase 8 — Cleanup (REF-015B, 027, 028, 034) | MOSTLY DONE — REF-015B, REF-027, REF-034 done; REF-028 BLOCKED on the user (untracked files cannot be restored) |
+| Phase 8 — Cleanup (REF-015B, 027, 028, 034) | COMPLETE — REF-015B, REF-027, REF-028, REF-034 done |
 | Phase 9 — Final verification (REF-029, 030) | PARTIAL — debug build + emulator smoke test done; release build and full manual pass remain |
 
 **Test suite:** 104 tests, 11 suites (74 OBD-layer characterization + 9 `OBDIIService.startLiveData`/PID lists + 5 `DatabaseService` + 5 `dataReducer` + 7 `connectionReducer` + 2 `SettingsService` + 2 `BluetoothService` startup/BUG-013).
@@ -862,6 +867,8 @@ Every file removed during this refactor, with the task that removed it and why. 
 | `services/alerts/NotificationService.js` | REF-010 | Missing npm deps (`react-native-push-notification`, `react-native-permissions`) |
 | `services/alerts/AlertService.ts` | REF-010 | Transitively non-functional (depends on above); only importer was dead `settingsActions.js` |
 | `store/actions/settingsActions.js` | REF-010 | Calls nonexistent `DatabaseService` methods; zero importers |
+| `logs.txt`, `mode6.csv`, `mode6.xlsx`, `temp1.txt`–`temp6.txt` (root) | REF-028 | Scratch output, git-ignored and untracked — **NOT recoverable from Git**; deleted on the user's explicit OK (2026-12-15) |
+| `test-realtime-fraud.js` (root) | REF-028 | Ad-hoc script, zero references; tracked, recoverable from Git |
 | `services/bluetooth/BluetoothManager.ts` | REF-012 | Zero importers (grep-confirmed); superseded by direct `BluetoothService` use |
 | `services/obdii/DTCCodes.js` | REF-013/014 | Unused delegation wrapper; zero importers |
 | `services/obdii/ComprehensiveDTCCodes.js` | REF-013/014 | Unused; every code verified present in the live split files (no data loss) |
@@ -883,7 +890,7 @@ Every file removed during this refactor, with the task that removed it and why. 
 | `store/reducers/connectionReducer.js`, `connectionReducer.d.ts` | REF-023C | Replaced by `connectionReducer.ts` |
 | `store/reducers/dataReducer.js`, `dataReducer.d.ts` | REF-023D | Replaced by `dataReducer.ts` |
 
-**Still present and still dead/unread (candidates for later tasks):** root-level scratch files (REF-028, blocked on the user). (REF-015B and REF-027 done 2026-12-15.) Empty untracked folder `services/alerts/` left in place. **Verification sweep (PASSED this session):** a single PowerShell script (`Test-Path` over all 30 deleted paths + the two `.ts` reducers) reported `All 30 deleted files are confirmed gone.` and `connectionReducer.ts exists: True`, `dataReducer.ts exists: True`. This confirms every deletion in the ledger above (note: `utils/validators.js` and `utils/fraudValidators.ts` were not part of the sweep — they are kept as scaffolding unless the user said otherwise).
+**Still present and still dead/unread (candidates for later tasks):** none from Phase 8 (REF-015B, REF-027, REF-028 done 2026-12-15). Empty untracked folder `services/alerts/` kept on purpose: the user plans an in-app alerts + notifications feature (Sec. 11). **Verification sweep (PASSED this session):** a single PowerShell script (`Test-Path` over all 30 deleted paths + the two `.ts` reducers) reported `All 30 deleted files are confirmed gone.` and `connectionReducer.ts exists: True`, `dataReducer.ts exists: True`. This confirms every deletion in the ledger above (note: `utils/validators.js` and `utils/fraudValidators.ts` were not part of the sweep — they are kept as scaffolding unless the user said otherwise).
 **Known follow-ups not yet scheduled:** none for `utils/` — the `utils/*` audit was done as REF-040 and the four unused files were deleted in REF-041 (see ledger above); `validators.js` and `fraudValidators.ts` are kept as scaffolding (Section 11).
 
 ---
