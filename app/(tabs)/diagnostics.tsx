@@ -679,6 +679,7 @@ export default function DiagnosticsScreen() {
         <TextInput
           style={styles.searchInput}
           placeholder="Enter DTC code or search description..."
+          placeholderTextColor={styles.instructionSubtext.color}
           value={searchQuery}
           onChangeText={handleSearch}
           autoCapitalize="characters"
@@ -993,7 +994,7 @@ const createStyles = (theme: any) => StyleSheet.create({
   },
   tabText: {
     fontSize: 16,
-    color: '#666',
+    color: theme.colors.textSecondary,
   },
   activeTabText: {
     color: '#007AFF',
@@ -1026,7 +1027,7 @@ const createStyles = (theme: any) => StyleSheet.create({
     flex: 1,
   },
   codeItem: {
-    backgroundColor: '#FFF',
+    backgroundColor: theme.colors.card,
     padding: 15,
     borderRadius: 8,
     marginBottom: 10,
@@ -1042,7 +1043,7 @@ const createStyles = (theme: any) => StyleSheet.create({
   codeNumber: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#333',
+    color: theme.colors.text,
   },
   codeStatus: {
     flexDirection: 'row',
@@ -1060,7 +1061,7 @@ const createStyles = (theme: any) => StyleSheet.create({
   },
   codeDescription: {
     fontSize: 14,
-    color: '#666',
+    color: theme.colors.textSecondary,
     marginBottom: 8,
   },
   codeFooter: {
@@ -1070,13 +1071,13 @@ const createStyles = (theme: any) => StyleSheet.create({
   },
   codeSystem: {
     fontSize: 12,
-    color: '#999',
+    color: theme.colors.textMuted,
     fontWeight: '500',
   },
   sectionTitle: {
     fontSize: 18,
     fontWeight: '600',
-    color: '#333',
+    color: theme.colors.text,
     marginBottom: 15,
   },
   systemsList: {
@@ -1085,7 +1086,7 @@ const createStyles = (theme: any) => StyleSheet.create({
   systemItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFF',
+    backgroundColor: theme.colors.card,
     padding: 15,
     borderRadius: 8,
     marginBottom: 8,
@@ -1097,7 +1098,7 @@ const createStyles = (theme: any) => StyleSheet.create({
   systemName: {
     fontSize: 16,
     fontWeight: '500',
-    color: '#333',
+    color: theme.colors.text,
     marginBottom: 4,
   },
   systemStatus: {
@@ -1110,7 +1111,7 @@ const createStyles = (theme: any) => StyleSheet.create({
   liveDataItem: {
     flexDirection: 'row',
     alignItems: 'center',
-    backgroundColor: '#FFF',
+    backgroundColor: theme.colors.card,
     padding: 15,
     borderRadius: 8,
     marginBottom: 8,
@@ -1122,7 +1123,7 @@ const createStyles = (theme: any) => StyleSheet.create({
   liveDataParameter: {
     fontSize: 16,
     fontWeight: '500',
-    color: '#333',
+    color: theme.colors.text,
     marginBottom: 4,
   },
   liveDataValue: {
@@ -1136,11 +1137,11 @@ const createStyles = (theme: any) => StyleSheet.create({
   },
   liveDataUnit: {
     fontSize: 14,
-    color: '#666',
+    color: theme.colors.textSecondary,
   },
   modalContainer: {
     flex: 1,
-    backgroundColor: '#F5F5F5',
+    backgroundColor: theme.colors.background,
   },
   modalHeader: {
     flexDirection: 'row',
@@ -1148,14 +1149,14 @@ const createStyles = (theme: any) => StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 20,
     paddingVertical: 15,
-    backgroundColor: '#FFF',
+    backgroundColor: theme.colors.card,
     borderBottomWidth: 1,
-    borderBottomColor: '#E0E0E0',
+    borderBottomColor: theme.colors.border,
   },
   modalTitle: {
     fontSize: 18,
     fontWeight: '600',
-    color: '#333',
+    color: theme.colors.text,
   },
   modalContent: {
     flex: 1,
@@ -1170,7 +1171,7 @@ const createStyles = (theme: any) => StyleSheet.create({
   dtcDetailCode: {
     fontSize: 24,
     fontWeight: '700',
-    color: '#333',
+    color: theme.colors.text,
   },
   dtcDetailSeverity: {
     paddingHorizontal: 12,
@@ -1184,7 +1185,7 @@ const createStyles = (theme: any) => StyleSheet.create({
   },
   dtcDetailDescription: {
     fontSize: 16,
-    color: '#666',
+    color: theme.colors.textSecondary,
     marginBottom: 20,
     lineHeight: 24,
   },
@@ -1194,12 +1195,12 @@ const createStyles = (theme: any) => StyleSheet.create({
   dtcDetailSectionTitle: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#999',
+    color: theme.colors.textMuted,
     marginBottom: 4,
   },
   dtcDetailSectionValue: {
     fontSize: 16,
-    color: '#333',
+    color: theme.colors.text,
   },
   freezeFrameSection: {
     marginTop: 10,
@@ -1211,7 +1212,7 @@ const createStyles = (theme: any) => StyleSheet.create({
     marginVertical: 10,
   },
   freezeFrameItem: {
-    backgroundColor: '#FFF',
+    backgroundColor: theme.colors.card,
     padding: 12,
     borderRadius: 8,
     minWidth: '45%',
@@ -1219,17 +1220,17 @@ const createStyles = (theme: any) => StyleSheet.create({
   },
   freezeFrameLabel: {
     fontSize: 12,
-    color: '#666',
+    color: theme.colors.textSecondary,
     marginBottom: 4,
   },
   freezeFrameValue: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#333',
+    color: theme.colors.text,
   },
   freezeFrameTimestamp: {
     fontSize: 12,
-    color: '#999',
+    color: theme.colors.textMuted,
     marginTop: 10,
     textAlign: 'center',
   },
@@ -1242,11 +1243,11 @@ const createStyles = (theme: any) => StyleSheet.create({
   loadingText: {
     marginLeft: 10,
     fontSize: 14,
-    color: '#666',
+    color: theme.colors.textSecondary,
   },
   noDataText: {
     fontSize: 14,
-    color: '#999',
+    color: theme.colors.textMuted,
     textAlign: 'center',
     padding: 20,
     fontStyle: 'italic',
@@ -1255,12 +1256,13 @@ const createStyles = (theme: any) => StyleSheet.create({
     marginBottom: 20,
   },
   searchInput: {
-    backgroundColor: '#FFF',
+    backgroundColor: theme.colors.card,
     borderRadius: 8,
     padding: 15,
     fontSize: 16,
     borderWidth: 1,
-    borderColor: '#E0E0E0',
+    borderColor: theme.colors.border,
+    color: theme.colors.text,
     marginTop: 10,
   },
   searchResults: {
@@ -1274,13 +1276,13 @@ const createStyles = (theme: any) => StyleSheet.create({
   instructionText: {
     fontSize: 18,
     fontWeight: '600',
-    color: '#666',
+    color: theme.colors.textSecondary,
     marginTop: 15,
     textAlign: 'center',
   },
   instructionSubtext: {
     fontSize: 14,
-    color: '#999',
+    color: theme.colors.textMuted,
     marginTop: 10,
     textAlign: 'center',
     lineHeight: 20,
@@ -1293,18 +1295,18 @@ const createStyles = (theme: any) => StyleSheet.create({
   noResultsText: {
     fontSize: 16,
     fontWeight: '600',
-    color: '#666',
+    color: theme.colors.textSecondary,
     marginTop: 15,
     textAlign: 'center',
   },
   noResultsSubtext: {
     fontSize: 14,
-    color: '#999',
+    color: theme.colors.textMuted,
     marginTop: 5,
     textAlign: 'center',
   },
   searchResultItem: {
-    backgroundColor: '#FFF',
+    backgroundColor: theme.colors.card,
     padding: 15,
     borderRadius: 8,
     marginBottom: 10,
@@ -1320,22 +1322,22 @@ const createStyles = (theme: any) => StyleSheet.create({
   searchResultCode: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#333',
+    color: theme.colors.text,
   },
   searchResultSystem: {
-    backgroundColor: '#F0F0F0',
+    backgroundColor: theme.colors.borderLight,
     paddingHorizontal: 8,
     paddingVertical: 4,
     borderRadius: 4,
   },
   searchResultSystemText: {
     fontSize: 12,
-    color: '#666',
+    color: theme.colors.textSecondary,
     fontWeight: '600',
   },
   searchResultDescription: {
     fontSize: 14,
-    color: '#666',
+    color: theme.colors.textSecondary,
     marginBottom: 8,
     lineHeight: 20,
   },
@@ -1352,7 +1354,7 @@ const createStyles = (theme: any) => StyleSheet.create({
   },
   dtcDetailListItem: {
     fontSize: 14,
-    color: '#666',
+    color: theme.colors.textSecondary,
     marginBottom: 6,
     lineHeight: 20,
   },
@@ -1371,7 +1373,7 @@ const createStyles = (theme: any) => StyleSheet.create({
   },
   noDtcsSubtext: {
     fontSize: 14,
-    color: '#666',
+    color: theme.colors.textSecondary,
     marginTop: 8,
     textAlign: 'center',
     lineHeight: 20,
