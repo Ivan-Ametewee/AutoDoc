@@ -23,7 +23,9 @@ class BluetoothService extends EventEmitter {
 
   constructor() {
     super();
-    this.initialize();
+    // BUG-013: the startup call has no caller to handle a rejection (e.g. permissions denied).
+    // Explicit initialize() calls, such as OBDIIService.connect's, still receive it.
+    this.initialize().catch(() => {});
   }
 
   public async initialize(): Promise<boolean> {
