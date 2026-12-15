@@ -12,7 +12,7 @@ import {
   ActivityIndicator,
   SafeAreaView,
 } from 'react-native';
-import { useTheme, useThemedStyles } from '../../contexts/ThemeContext';
+import { useThemedStyles } from '../../contexts/ThemeContext';
 
 // Import the single source of truth for all OBD interactions
 import OBDIIService from '../../services/obdii/OBDIIService';
@@ -38,7 +38,6 @@ interface LiveDataState {
 }
 
 export default function DashboardScreen() {
-  const { theme, isDark } = useTheme();
   const styles = useThemedStyles(createStyles);
   
   // Initialize the live OBD data hook to sync with Redux
@@ -56,7 +55,6 @@ export default function DashboardScreen() {
   const [milActive, setMilActive] = useState(false);
   
   // Unit preferences state
-  const [tempUnit, setTempUnit] = useState<'celsius' | 'fahrenheit'>('celsius');
   const [distanceUnit, setDistanceUnit] = useState<'km' | 'miles'>('km');
 
   const quickActions = [
@@ -105,7 +103,6 @@ export default function DashboardScreen() {
       // Initialize unit preferences from settings
       const initializeSettings = async () => {
         const loadedSettings = await SettingsService.loadSettings();
-        setTempUnit(loadedSettings.temperature_unit);
         setDistanceUnit(loadedSettings.distance_unit);
       };
       
@@ -113,7 +110,6 @@ export default function DashboardScreen() {
       
       // Listen for settings changes
       const handleSettingsChange = () => {
-        setTempUnit(SettingsService.getTemperatureUnit());
         setDistanceUnit(SettingsService.getDistanceUnit());
       };
       

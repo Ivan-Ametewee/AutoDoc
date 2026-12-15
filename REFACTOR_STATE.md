@@ -681,6 +681,13 @@ Four files are now confirmed or strongly suspected dead for the **same underlyin
 - Verification: `npm test` 104/104 (11 suites); tsc unchanged (8 pre-existing); emulator demo mode on a fresh bundle (method strings confirmed absent from the device bundle): dashboard updates (RPM 2105 -> 2827), no JS errors.
 - Commit message: `refactor(obdii): remove uncalled raw-command methods (REF-034)`
 
+### TD-022 (part 1): Remove unused Dashboard locals; SafeAreaView analysis
+- Status: DONE for the safe part (2026-12-15, overnight run). The SafeAreaView swap is DEFERRED (needs the user).
+- What changed (`app/(tabs)/dashboard.tsx`, -5/+1): removed the unread `const { theme, isDark } = useTheme();` (and the now-unused `useTheme` import; `useThemedStyles` calls `useTheme()` itself, so the theme subscription and re-render on theme change remain) and the never-read `tempUnit` state with its two setters (temperatures arrive already converted in `liveData` and render via `getValueWithUnit`; the settings listeners stay because they also update `distanceUnit`).
+- Verification: tests 104/104; tsc no Dashboard errors; eslint on the file 5 -> 2 warnings (left: unused `UnitConverter` import, unused catch `error`); emulator demo mode on a fresh bundle: Dashboard renders in dark theme and updates.
+- SafeAreaView analysis (no change): `SafeAreaView` from `react-native` is imported in 9 screens (dashboard, diagnostics, history, settings, alerts, fraud-detection, index, reports, vehicle-profile). On Android it is a plain View, so it does nothing there. Note also `metro.config.js` aliases `react-native-safe-area-context` to a local shim (`react-native-safe-area-context-shim.js`), so a swap must first check what that shim provides. Swapping would add real insets on Android = a visible layout change -> product/UI decision, separate task.
+- Commit message: `refactor(dashboard): remove unused theme and tempUnit locals (TD-022)`
+
 ### HANDOVER: remaining work passed to Claude Code in the user's editor (2026-12-14)
 - Up to and including REF-024 the refactor was run in a chat session that handed the user scripts to run; from here on the assistant works directly in the repo (it can edit files, run `npm test`, and edit this file itself). This file, `CLAUDE.md` and the two analysis documents (`DTC_SCANNING_ANALYSIS.md`, `ELM327_REFACTOR_SUMMARY.md`) are the only memory — a handover prompt was prepared (`HANDOVER_PROMPT.md`).
 - State at handover: Phases 0–4 complete, Phase 5 partly done (REF-024 committed); BUG-012 (dark-mode Dashboard cards) proposed but NOT yet applied; REF-025, REF-026, Phase 8 housekeeping, Phase 7 and Phase 9 remain. 93/93 tests.
