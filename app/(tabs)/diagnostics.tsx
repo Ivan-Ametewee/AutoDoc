@@ -10,6 +10,8 @@ import {
   Modal,
   TextInput,
   SafeAreaView,
+  Platform,
+  StatusBar,
 } from 'react-native';
 import { router, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
@@ -800,9 +802,11 @@ export default function DiagnosticsScreen() {
         visible={showDTCModal}
         animationType="slide"
         presentationStyle="pageSheet"
+        onRequestClose={() => setShowDTCModal(false)} // BUG-015: Android Back button closes the modal
       >
         <View style={styles.modalContainer}>
-          <View style={styles.modalHeader}>
+          {/* BUG-015: on Android the modal draws under the status bar; keep the header (and its close button) below it */}
+          <View style={[styles.modalHeader, Platform.OS === 'android' && { paddingTop: 15 + (StatusBar.currentHeight ?? 0) }]}>
             <Text style={styles.modalTitle}>DTC Details</Text>
             <TouchableOpacity onPress={() => setShowDTCModal(false)}>
               <Ionicons name="close" size={24} color="#007AFF" />
