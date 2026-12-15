@@ -324,6 +324,7 @@ Four files are now confirmed or strongly suspected dead for the **same underlyin
 | **BUG-012** | **BUG (cosmetic; confirmed by reading `dashboard.tsx` styles, not yet seen on device)** | Dashboard card styles ignore the theme: `actionCard`, `activityCard`, `statusCard` and `statusCardInactive` have hard-coded `#FFFFFF` backgrounds and `actionTitle`/`activityText` hard-coded `#000000`, so the Quick Actions, Recent Activity and Check Engine cards stay white in dark mode. | Logged; small candidate task in Phase 6 (use `theme.colors.card`/`text`/`border`) |
 | TD-022 | TECHNICAL DEBT (minor) | `dashboard.tsx` imports the deprecated `SafeAreaView` from `react-native` (the console warns to use `react-native-safe-area-context`); other screens may do the same. Also unused in the Dashboard: `tempUnit` state, `theme`/`isDark` locals. | Logged; low priority |
 | **BUG-013** | **BUG (confirmed on emulator; dev-mode red toast, silent unhandled rejection in production)** | `BluetoothService`'s constructor calls `this.initialize()` without awaiting or catching it; when permissions are denied, `initialize()`'s `catch` calls `this.emit('error', error)`, and Node's `EventEmitter` **throws** when `'error'` is emitted with no listener — so the error escapes as an unhandled promise rejection at app start ("Uncaught (in promise, id: 0) Error: Bluetooth permissions not granted", `BluetoothService.ts:33`). Reproduced by dismissing the Nearby-devices permission prompt. The intended behaviour (per the `return false` after the emit) is a quiet failure. | **FIXED (2026-12-15, BUG-013 task)** — verified on emulator |
+| **BUG-014** | BUG (visual, found on emulator 2026-12-15) | Diagnostics screen, DTC Codes tab: in dark mode the DTC cards stay white (light background, dark text) while the rest of the screen is dark — same class as BUG-012. Evidence: `app/(tabs)/diagnostics.tsx` uses a themed `createStyles(theme)` but 7 styles hard-code `backgroundColor: '#FFF'`: `codeItem` (l.1029, the DTC card seen), `systemItem`, `liveDataItem`, `modalHeader`, `freezeFrameItem`, `searchInput`, `searchResultItem`. Likely fix: `theme.colors.card` (plus checking the text colours inside them, as in BUG-012). Readable, but inconsistent. | Logged; not fixed (new bug task, not in the overnight plan) |
 | TD-024 | BUILD ISSUE (config drift; not actioned — needs the user's decision) | `app.json` says `"newArchEnabled": false`, committed `android/gradle.properties` says `newArchEnabled=true`; current builds use `true`. Running `expo prebuild` would regenerate `gradle.properties` and silently switch to `false`. Decide which is intended and align the other. | Logged; question for the user |
 | TD-025 | TECHNICAL DEBT (test hygiene) | Since REF-025's `OBDIIService` test, Jest ends with "A worker process has failed to exit gracefully" (likely timers/listeners from the imported `OBDIIService`/`SimulationService`/`MockDataGenerator` singletons). Tests pass. | Logged |
 | TD-026 | TECHNICAL DEBT (minor) | `npx tsc --noEmit` reports 8 errors, none from the refactor: `components/HelloWave.tsx`, `components/ParallaxScrollView.tsx` (import `react-native-reanimated`, not installed), `components/ui/IconSymbol.tsx`, `hooks/useThemeColor.ts` (Expo template leftovers, importers not yet checked) and TD-023. | Logged; importer audit candidate |
@@ -688,6 +689,13 @@ Four files are now confirmed or strongly suspected dead for the **same underlyin
 - SafeAreaView analysis (no change): `SafeAreaView` from `react-native` is imported in 9 screens (dashboard, diagnostics, history, settings, alerts, fraud-detection, index, reports, vehicle-profile). On Android it is a plain View, so it does nothing there. Note also `metro.config.js` aliases `react-native-safe-area-context` to a local shim (`react-native-safe-area-context-shim.js`), so a swap must first check what that shim provides. Swapping would add real insets on Android = a visible layout change -> product/UI decision, separate task.
 - Commit message: `refactor(dashboard): remove unused theme and tempUnit locals (TD-022)`
 
+### Overnight findings (read-only, 2026-12-15)
+- **`app/reports.tsx` (542 lines) read:** a fourth mock screen — hard-coded "Toyota Camry" reports, a fake 3-second `setTimeout` "generation", static `StyleSheet` with no theme, deprecated `SafeAreaView`. Reachable from the Dashboard "Reports" quick action and the Diagnostics header button (`router.push('/reports')`). Belongs to Sec. 11 (added there). Not changed.
+- **Phase 7, `android/` (read-only, nothing changed):** 49 tracked files. The main `AndroidManifest.xml` declares no Bluetooth permissions, but this is NOT a bug: library manifests merge them at build time — `react-native-bluetooth-classic` adds BLUETOOTH/BLUETOOTH_ADMIN (maxSdk 30), ACCESS_FINE_LOCATION, BLUETOOTH_SCAN (`neverForLocation`, minSdk 31), BLUETOOTH_CONNECT (minSdk 31); `react-native-wifi-reborn` and `react-native-tcp-socket` add Wi-Fi/network permissions (the runtime prompt seen on the emulator confirms BLUETOOTH_CONNECT/SCAN are present). Config drift logged as TD-024 (`newArchEnabled`). `gradle.properties` builds all four ABIs for release; `expo run:android` builds only the device's ABI.
+- **REF-029 (build verification) — PARTIAL:** an x86_64 debug build (`npx expo run:android --no-bundler --device Claude_Pixel_8_API_34`) succeeded tonight and the app runs. Not done: a release build, and `npx expo prebuild` (deliberately NOT run: it would regenerate `android/` and flip `newArchEnabled`, see TD-024). JS-only commits since the build need no native rebuild.
+- **REF-030 (smoke test) — PARTIAL, emulator, demo mode, current bundle:** start screen; Dashboard (live values update; light and dark); Settings (light and dark, REF-026 rows); Diagnostics DTC tab renders a DTC list (BUG-014 seen); History renders (mock). Not walked: Diagnostics Systems/Live Data/Search tabs, alerts, reports, vehicle-profile, fraud-detection, export, Bluetooth/Wi-Fi with real hardware. Checklist for the user is in `MORNING_NOTES.md`.
+- **Emulator state left behind:** AVD `Claude_Pixel_8_API_34` (created by me); app theme set back to Auto; app's Bluetooth permissions revoked/denied during BUG-013 testing (re-grant on next prompt).
+
 ### HANDOVER: remaining work passed to Claude Code in the user's editor (2026-12-14)
 - Up to and including REF-024 the refactor was run in a chat session that handed the user scripts to run; from here on the assistant works directly in the repo (it can edit files, run `npm test`, and edit this file itself). This file, `CLAUDE.md` and the two analysis documents (`DTC_SCANNING_ANALYSIS.md`, `ELM327_REFACTOR_SUMMARY.md`) are the only memory — a handover prompt was prepared (`HANDOVER_PROMPT.md`).
 - State at handover: Phases 0–4 complete, Phase 5 partly done (REF-024 committed); BUG-012 (dark-mode Dashboard cards) proposed but NOT yet applied; REF-025, REF-026, Phase 8 housekeeping, Phase 7 and Phase 9 remain. 93/93 tests.
@@ -732,13 +740,14 @@ See the **CURRENT TASK** block at the end of this file and the progress snapshot
 | Phase 2 — Low-risk cleanup | COMPLETE — REF-006 through REF-015 done, plus REF-035 added during Phase 3 (REF-010 expanded to 3 files and absorbed REF-011; REF-031/032/033 added mid-process). Leftovers deferred to Phase 8: REF-015B |
 | Phase 3 — Service/business logic (REF-016–020) | COMPLETE — REF-016, REF-017, REF-018 (decision only), REF-019/020/020B done. Note REF-016 (BUG-003) now has two independent confirmations of the wrong `activeProfile` field name |
 | Phase 4 — State management (REF-021–023, plus REF-022B, REF-036–038) | COMPLETE — reducers trimmed to live cases (data 28→1, connection 21→4), unused `settings` slice removed, connection and data reducers converted to TypeScript. REF-039 (vehicle reducer) deferred to the feature-completion initiative |
-| Phase 5 — Screen-level (REF-024–026) | IN PROGRESS — REF-024, BUG-012, REF-025 done; REF-026 applied (awaiting visual check) |
+| Phase 5 — Screen-level (REF-024–026) | COMPLETE — REF-024, BUG-012, REF-025, REF-026 done and verified on the emulator |
 | Phase 6 — Component/UI | NOT SCOPED |
-| Phase 7 — Native/infrastructure | NOT SCOPED — `android/` never inspected |
-| Phase 8 — Cleanup (REF-027, 028) | NOT STARTED |
-| Phase 9 — Final verification (REF-029, 030) | NOT STARTED |
+| Phase 7 — Native/infrastructure | INSPECTED (read-only) — permissions OK via library manifests; TD-024 `newArchEnabled` drift needs a decision |
+| Phase 8 — Cleanup (REF-015B, 027, 028, 034) | MOSTLY DONE — REF-015B, REF-027, REF-034 done; REF-028 BLOCKED on the user (untracked files cannot be restored) |
+| Phase 9 — Final verification (REF-029, 030) | PARTIAL — debug build + emulator smoke test done; release build and full manual pass remain |
 
-**Test suite:** 102 tests, 10 suites (74 OBD-layer characterization + 9 `OBDIIService.startLiveData`/PID lists + 5 `DatabaseService` + 5 `dataReducer` + 7 `connectionReducer` + 2 `SettingsService`).
+**Test suite:** 104 tests, 11 suites (74 OBD-layer characterization + 9 `OBDIIService.startLiveData`/PID lists + 5 `DatabaseService` + 5 `dataReducer` + 7 `connectionReducer` + 2 `SettingsService` + 2 `BluetoothService` startup/BUG-013).
+Also fixed tonight: BUG-013. New, not fixed: BUG-014.
 **Ad-hoc fixes completed outside the numbered roadmap:** BUG-005 (Redux selector warning), BUG-006 (Export Data broken by deprecated `expo-file-system` API), BUG-011 (saved theme not applied at startup).
 **Roadmap task IDs are stable** — merged/added tasks keep their original numbering rather than renumbering (REF-011 merged into REF-010; REF-031–033 added).
 
@@ -874,7 +883,7 @@ Every file removed during this refactor, with the task that removed it and why. 
 | `store/reducers/connectionReducer.js`, `connectionReducer.d.ts` | REF-023C | Replaced by `connectionReducer.ts` |
 | `store/reducers/dataReducer.js`, `dataReducer.d.ts` | REF-023D | Replaced by `dataReducer.ts` |
 
-**Still present and still dead/unread (candidates for later tasks):** root-level scratch files (REF-028), commented-out tab entries in `app/(tabs)/_layout.tsx` (REF-015B), stale `tsconfig.json` include entry (REF-027). **Verification sweep (PASSED this session):** a single PowerShell script (`Test-Path` over all 30 deleted paths + the two `.ts` reducers) reported `All 30 deleted files are confirmed gone.` and `connectionReducer.ts exists: True`, `dataReducer.ts exists: True`. This confirms every deletion in the ledger above (note: `utils/validators.js` and `utils/fraudValidators.ts` were not part of the sweep — they are kept as scaffolding unless the user said otherwise).
+**Still present and still dead/unread (candidates for later tasks):** root-level scratch files (REF-028, blocked on the user). (REF-015B and REF-027 done 2026-12-15.) Empty untracked folder `services/alerts/` left in place. **Verification sweep (PASSED this session):** a single PowerShell script (`Test-Path` over all 30 deleted paths + the two `.ts` reducers) reported `All 30 deleted files are confirmed gone.` and `connectionReducer.ts exists: True`, `dataReducer.ts exists: True`. This confirms every deletion in the ledger above (note: `utils/validators.js` and `utils/fraudValidators.ts` were not part of the sweep — they are kept as scaffolding unless the user said otherwise).
 **Known follow-ups not yet scheduled:** none for `utils/` — the `utils/*` audit was done as REF-040 and the four unused files were deleted in REF-041 (see ledger above); `validators.js` and `fraudValidators.ts` are kept as scaffolding (Section 11).
 
 ---
@@ -890,7 +899,7 @@ The refactor deliberately did not build new behavior. These items are the work t
 | Persistence gaps | Nothing writes `dtc_codes`, `alerts` or `data_points` (TD-019); `app/(tabs)/history.tsx` and `app/alerts.tsx` are mock screens (Section 2.16), and the Dashboard's "Recent Activity" card is three hardcoded items; Export → Complete Data currently exports settings plus empty arrays. |
 | Export formats | Selected format is ignored — always JSON (TD-016); CSV helper `exportDiagnosticsCSV()` exists but is never called; no PDF generation exists (`expo-print` is installed and unused). |
 | Alerts & notifications | The old stack was deleted (REF-010); a real feature builds fresh on `expo-notifications` (already configured as a plugin in `app.json`); related Settings toggles are inert (TD-016 / REF-026). |
-| Unread | `app/reports.tsx` (never inspected); `android/` (Phase 7, never inspected). |
+| Reports | `app/reports.tsx` read 2026-12-15: a mock screen (hard-coded reports, fake 3 s generation, unthemed). A real feature needs the persistence work above. |
 
 ---
 
@@ -911,6 +920,7 @@ The refactor deliberately did not build new behavior. These items are the work t
 - On real connections no ECU odometer PID is selected because nothing populates Redux `vehicles` (BUG-008, unverified on hardware).
 - `npm install` needs `--legacy-peer-deps` (jest-expo vs react-native peer conflict; `@react-native/jest-preset` pinned to `0.86.2`). `npm audit` reports 37 vulnerabilities (Open Question 14) — its own task; never `--force`.
 - Dev environment: Windows/PowerShell, likely CRLF line endings; restart Metro with `npx expo start -c` after changing which file a module path resolves to.
+- Emulator checks (2026-12-15): the existing `app-debug.apk` is arm64-only, so an x86_64 emulator needs its own `expo run:android` build. Use `adb reverse tcp:<port> tcp:<port>` and open `exp+simulate://expo-development-client/?url=http%3A%2F%2Flocalhost%3A<port>`; the PC's LAN IP is not reachable from the emulator. **A long-running Metro can serve a stale Hermes bundle** for the URL the device uses even though other bundle URLs are current — restart Metro with `-c` after edits, and confirm by grepping the device copy: `adb shell "run-as com.ivanametewee.simulate grep -c <string> files/DevLauncherApp-BridgelessReactNativeDevBundle.js"`. `console.log` does not reach logcat in this setup; `console.warn`/`console.error` do (`adb logcat -s ReactNativeJS:*`). Stopping a background `npx expo start` task may leave its node process alive (check the port owner).
 - UI cannot be unit-tested here (no render-test dependencies installed — adding them is a separate dependency task); the user performs on-device/demo-mode checks.
 
 **Verification checklist after every task:** `npm test` (93/93 at handover, 102/102 after REF-025; count must not drop unless tests are deliberately removed), Problems panel clean, explicit existence checks for deletions, app launch in demo mode with the four tabs when runtime/UI could be affected.
@@ -919,11 +929,8 @@ The refactor deliberately did not build new behavior. These items are the work t
 
 ## NEXT: CURRENT TASK
 
-**Handed over to Claude Code on 2026-12-14.** Phases 0–4 COMPLETE (REF-039 deferred); Phase 5: REF-024 DONE and committed. Ad-hoc BUG-005, BUG-006, BUG-011, BUG-012 fixed. 93/93 tests.
+**Overnight run 2026-12-14/15 (Claude Code, autonomous).** Done and committed: BUG-012, REF-025, REF-026 (all three verified on the emulator), REF-015B, REF-027, BUG-013, REF-034, TD-022 part 1. Tests 104/104 (11 suites). See `MORNING_NOTES.md` for the summary and questions.
 
-BUG-012 DONE and committed (2026-12-14).
+**CURRENT TASK: none in progress.** Waiting for the user's answers (REF-028 scratch files, TD-024 `newArchEnabled`).
 
-REF-025 DONE and committed (2026-12-14).
-
-**CURRENT TASK: REF-026 — inert Settings toggles (TD-016)** — APPLIED (6 hidden, 9 'Coming soon'), 102/102 tests; awaiting the visual check of the Settings screen (light and dark) and commit. See its Task Log entry.
-**REMAINING AFTER THIS (in order):** Phase 8 housekeeping (REF-015B, REF-027, REF-028 — ask which scratch files to keep, REF-034), TD-022 (deprecated `SafeAreaView`), read `app/reports.tsx`, Phase 7 (native `android/` inspection), Phase 9 (REF-029 build verification, REF-030 smoke test).
+**SUGGESTED NEXT (in order):** BUG-014 (Diagnostics DTC cards in dark mode; small, same pattern as BUG-012) -> REF-028 once answered -> TD-025 (Jest worker leak) -> TD-026 (template leftovers audit) -> finish REF-030 manual pass and REF-029 release build -> TD-022 part 2 (SafeAreaView swap; UI decision) -> parked items (REF-039, `npm audit`, TD-021, Sec. 11).
