@@ -675,6 +675,12 @@ Four files are now confirmed or strongly suspected dead for the **same underlyin
 - Tests: 104 / 11 suites. tsc: unchanged (8 pre-existing).
 - Commit message: `fix(bluetooth): handle the startup initialize() rejection when permissions are denied (BUG-013)`
 
+### REF-034: Remove the uncalled raw-command methods from OBDIIService
+- Status: DONE (2026-12-15, overnight run). Decision taken overnight under the user's "decide yourself, write down why" mandate although `OBDIIService.ts` is ask-first: pure deletion of dead code, fully reversible with git, no behaviour reachable from the app.
+- What changed: deleted `sendRawCommandDirect`, `sendRawCommand` (both "for terminal debugging"; their only UI, the terminal tab, was removed earlier) and private `simulateRawCommand` (only called by those two). 215 lines; file 3238 -> 3023 lines. Evidence: repo-wide grep (`.ts/.tsx/.js`, incl. `.d.ts`) found no reference outside the block; every member they used (`commService`, `connectionInfo`, `delay`, `responseBuffer`) is still used elsewhere. The file was and stays LF (`git ls-files --eol`: i/lf w/lf).
+- Verification: `npm test` 104/104 (11 suites); tsc unchanged (8 pre-existing); emulator demo mode on a fresh bundle (method strings confirmed absent from the device bundle): dashboard updates (RPM 2105 -> 2827), no JS errors.
+- Commit message: `refactor(obdii): remove uncalled raw-command methods (REF-034)`
+
 ### HANDOVER: remaining work passed to Claude Code in the user's editor (2026-12-14)
 - Up to and including REF-024 the refactor was run in a chat session that handed the user scripts to run; from here on the assistant works directly in the repo (it can edit files, run `npm test`, and edit this file itself). This file, `CLAUDE.md` and the two analysis documents (`DTC_SCANNING_ANALYSIS.md`, `ELM327_REFACTOR_SUMMARY.md`) are the only memory — a handover prompt was prepared (`HANDOVER_PROMPT.md`).
 - State at handover: Phases 0–4 complete, Phase 5 partly done (REF-024 committed); BUG-012 (dark-mode Dashboard cards) proposed but NOT yet applied; REF-025, REF-026, Phase 8 housekeeping, Phase 7 and Phase 9 remain. 93/93 tests.
