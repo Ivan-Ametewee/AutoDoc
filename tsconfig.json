@@ -12,8 +12,6 @@
   "include": [
     "**/*.ts",
     "**/*.tsx",
-    "index.js",
-    "store/index.ts",
-    "services/alerts/NotificationService.js"
+    "store/index.ts"
   ]
 }
