@@ -10,6 +10,9 @@ Your answers were applied, and everything below is pushed to `origin/trial`:
 **Questions:**
 1. Commit `cb92073` (BUG-012, already pushed) still has a `Co-Authored-By` line from before you turned attribution off. Removing it means rewriting history and force-pushing `trial`. Should I do that?
 2. GitHub says the repo moved to `Ivan-Ametewee/AutoDoc.git`. The old URL redirects. Should I point `origin` at the new URL?
+3. **REF-042: may I delete 28 unused files?** These are the 13 Expo template files (they cause 7 of the 8 old `tsc` errors) and 15 legacy `.js` components in `components/charts|common|connection|gauges` (about 5,100 lines). Nothing imports any of them, and the chart files need `react-native-chart-kit`, which isn't installed. All of them are tracked in git, so they can be restored. The details are in REFACTOR_STATE.md under "TD-026 audit".
+
+Also done: TD-025 (Jest warning) was investigated. No open handles in any test; it's intermittent and probably caused by low memory. No code changed.
 
 **Heads-up:** the emulator is slow when free RAM is low; it ran with about 1.4 GB free today. Metro on this machine also doesn't reliably pick up edits, so I restart it with `-c` before each check.
 
