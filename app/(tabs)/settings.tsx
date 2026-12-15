@@ -35,6 +35,8 @@ interface SettingsItem {
   options?: string[];
   action?: () => void;
   destructive?: boolean;
+  hidden?: boolean; // REF-026: setting has no effect yet; row not shown (stored value kept)
+  comingSoon?: boolean; // REF-026: setting has no effect yet; row shown greyed out and inactive
 }
 
 const SettingsScreen: React.FC = () => {
@@ -98,6 +100,7 @@ const SettingsScreen: React.FC = () => {
           },
           {
             id: 'auto_connect',
+            hidden: true,
             title: 'Auto Connect',
             subtitle: 'Automatically connect to last used adapter',
             type: 'toggle',
@@ -106,6 +109,7 @@ const SettingsScreen: React.FC = () => {
           },
           {
             id: 'connection_timeout',
+            hidden: true,
             title: 'Connection Timeout',
             subtitle: `${appSettings.connection_timeout} seconds`,
             type: 'selection',
@@ -120,6 +124,7 @@ const SettingsScreen: React.FC = () => {
         items: [
           {
             id: 'data_collection',
+            hidden: true,
             title: 'Real-time Data Collection',
             subtitle: 'Continuously monitor vehicle parameters',
             type: 'toggle',
@@ -128,6 +133,7 @@ const SettingsScreen: React.FC = () => {
           },
           {
             id: 'logging_frequency',
+            hidden: true,
             title: 'Data Logging Frequency',
             subtitle: `Every ${appSettings.logging_frequency} seconds`,
             type: 'selection',
@@ -137,6 +143,7 @@ const SettingsScreen: React.FC = () => {
           },
           {
             id: 'storage_limit',
+            hidden: true,
             title: 'Local Storage Limit',
             subtitle: `${appSettings.storage_limit} MB`,
             type: 'selection',
@@ -146,6 +153,7 @@ const SettingsScreen: React.FC = () => {
           },
           {
             id: 'auto_backup',
+            hidden: true,
             title: 'Auto Backup Data',
             subtitle: 'Backup data to cloud storage',
             type: 'toggle',
@@ -159,6 +167,7 @@ const SettingsScreen: React.FC = () => {
         items: [
           {
             id: 'push_notifications',
+            comingSoon: true,
             title: 'Push Notifications',
             subtitle: 'Receive alerts on your device',
             type: 'toggle',
@@ -167,6 +176,7 @@ const SettingsScreen: React.FC = () => {
           },
           {
             id: 'dtc_alerts',
+            comingSoon: true,
             title: 'DTC Code Alerts',
             subtitle: 'Immediate notification for new error codes',
             type: 'toggle',
@@ -175,6 +185,7 @@ const SettingsScreen: React.FC = () => {
           },
           {
             id: 'performance_alerts',
+            comingSoon: true,
             title: 'Performance Alerts',
             subtitle: 'Notify when parameters exceed thresholds',
             type: 'toggle',
@@ -183,6 +194,7 @@ const SettingsScreen: React.FC = () => {
           },
           {
             id: 'maintenance_reminders',
+            comingSoon: true,
             title: 'Maintenance Reminders',
             subtitle: 'Scheduled maintenance notifications',
             type: 'toggle',
@@ -223,6 +235,7 @@ const SettingsScreen: React.FC = () => {
           },
           {
             id: 'language',
+            comingSoon: true,
             title: 'Language',
             subtitle: getLanguageName(appSettings.language),
             type: 'selection',
@@ -237,6 +250,7 @@ const SettingsScreen: React.FC = () => {
         items: [
           {
             id: 'diagnostic_mode',
+            comingSoon: true,
             title: 'Advanced Diagnostic Mode',
             subtitle: 'Enable professional diagnostic features',
             type: 'toggle',
@@ -245,6 +259,7 @@ const SettingsScreen: React.FC = () => {
           },
           {
             id: 'debug_mode',
+            comingSoon: true,
             title: 'Debug Mode',
             subtitle: 'Show technical diagnostic information',
             type: 'toggle',
@@ -253,6 +268,7 @@ const SettingsScreen: React.FC = () => {
           },
           {
             id: 'export_format',
+            comingSoon: true,
             title: 'Export Format',
             subtitle: appSettings.export_format.toUpperCase(),
             type: 'selection',
@@ -262,6 +278,7 @@ const SettingsScreen: React.FC = () => {
           },
           {
             id: 'simulation_mode',
+            comingSoon: true,
             title: 'Demo/Simulation Mode',
             subtitle: 'Use simulated data for testing',
             type: 'toggle',
@@ -335,7 +352,11 @@ const SettingsScreen: React.FC = () => {
       },
     ];
 
-    setSettings(settingsData);
+    const visibleSettings = settingsData
+      .map(section => ({ ...section, items: section.items.filter(item => !item.hidden) }))
+      .filter(section => section.items.length > 0);
+
+    setSettings(visibleSettings);
   };
   
   const getVehicleProfileText = (): string => {
@@ -581,10 +602,11 @@ const SettingsScreen: React.FC = () => {
                   key={item.id}
                   style={[
                     styles.settingItem,
-                    itemIndex === section.items.length - 1 && styles.lastItem
+                    itemIndex === section.items.length - 1 && styles.lastItem,
+                    item.comingSoon && styles.comingSoonItem
                   ]}
                   onPress={() => handleSettingPress(item, sectionIndex, itemIndex)}
-                  disabled={item.type === 'toggle'}
+                  disabled={item.type === 'toggle' || item.comingSoon}
                 >
                   <View style={styles.settingIcon}>
                     <Ionicons 
@@ -600,7 +622,9 @@ const SettingsScreen: React.FC = () => {
                     ]}>
                       {item.title}
                     </Text>
-                    {(item.subtitle || (item.type === 'selection' && item.value)) && (
+                    {item.comingSoon ? (
+                      <Text style={styles.settingSubtitle}>Coming soon</Text>
+                    ) : (item.subtitle || (item.type === 'selection' && item.value)) && (
                       <Text style={styles.settingSubtitle}>
                         {item.type === 'selection' ? getSelectionSubtitle(item) : item.subtitle}
                       </Text>
@@ -613,10 +637,10 @@ const SettingsScreen: React.FC = () => {
                         onValueChange={(value) => updateSetting(sectionIndex, itemIndex, value)}
                         trackColor={{ false: theme.colors.disabled, true: theme.colors.primary }}
                         thumbColor={Platform.OS === 'android' ? theme.colors.surface : ''}
-                        disabled={loading}
+                        disabled={loading || item.comingSoon}
                       />
                     )}
-                    {(item.type === 'navigation' || item.type === 'selection' || item.type === 'action') && (
+                    {!item.comingSoon && (item.type === 'navigation' || item.type === 'selection' || item.type === 'action') && (
                       <Ionicons name="chevron-forward" size={20} color={theme.colors.textMuted} />
                     )}
                   </View>
@@ -805,6 +829,9 @@ const createStyles = (theme: any) => StyleSheet.create({
   },
   settingContent: {
     flex: 1,
+  },
+  comingSoonItem: {
+    opacity: 0.5,
   },
   settingTitle: {
     fontSize: 16,
