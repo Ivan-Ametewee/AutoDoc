@@ -12,6 +12,10 @@ Your answers were applied, and everything below is pushed to `origin/trial`:
 2. GitHub says the repo moved to `Ivan-Ametewee/AutoDoc.git`. The old URL redirects. Should I point `origin` at the new URL?
 3. **REF-042: may I delete 28 unused files?** These are the 13 Expo template files (they cause 7 of the 8 old `tsc` errors) and 15 legacy `.js` components in `components/charts|common|connection|gauges` (about 5,100 lines). Nothing imports any of them, and the chart files need `react-native-chart-kit`, which isn't installed. All of them are tracked in git, so they can be restored. The details are in REFACTOR_STATE.md under "TD-026 audit".
 
+4. **TD-022 part 2 (UI choice):** on Android, several screens draw under the status bar, because the safe-area shim in `metro.config.js` always reports 0. For BUG-015 I used `StatusBar.currentHeight` on just one modal. Should I (a) apply the same small padding screen by screen, or (b) remove the shim and use the real `react-native-safe-area-context` (a bigger change; the shim exists for a reason that isn't documented yet, so I'd investigate first)? I recommend (a) now and (b) as a later task.
+
+**Afternoon (after the questions above):** REF-030 smoke pass on the emulator: Alerts, Reports, Vehicle Profile and Settings > Export (settings JSON written, share sheet opens) all work, with no JS errors. Alerts, Reports and Vehicle Profile ignore dark mode (no theme use), which fits your planned alerts work. **The PC ran critically low on memory:** Claude Code stopped both the emulator and my release build (REF-029). I did not restart them. To retry: start the emulator, or run the release build with the emulator closed. Metro is stopped too.
+
 Also done: TD-025 (Jest warning) was investigated. No open handles in any test; it's intermittent and probably caused by low memory. No code changed.
 
 **Heads-up:** the emulator is slow when free RAM is low; it ran with about 1.4 GB free today. Metro on this machine also doesn't reliably pick up edits, so I restart it with `-c` before each check.
