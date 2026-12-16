@@ -10,7 +10,7 @@ A behavior-preserving refactor is in progress. **`REFACTOR_STATE.md` (project ro
 - Refactors must not change behavior. Bug fixes are separate tasks with their own IDs.
 - Tests first for logic changes. Smallest possible diff. Preserve line endings (CRLF) and UTF-8 without BOM.
 - Verify deletions explicitly (`Test-Path`/`ls`). Never leave a `.js` and `.ts` with the same module name (Jest resolves `.js` first).
-- After each task: `npm test` must stay green (107 tests, 12 suites at last count), Problems panel clean, update `REFACTOR_STATE.md`, and give the user a conventional-commit message. Do not commit or push unless asked.
+- After each task: `npm test` must stay green (110 tests, 13 suites at last count), Problems panel clean, update `REFACTOR_STATE.md`, and give the user a conventional-commit message. Do not commit or push unless asked.
 - Product decisions belong to the user: ask, don't guess.
 - Ask before adding dependencies, deleting beyond the plan, or touching `android/` or `services/obdii/OBDIIService.ts` (about 2300 lines, highest risk).
 - Never run `npm audit fix --force`.

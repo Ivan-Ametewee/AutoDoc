@@ -330,7 +330,10 @@ class WiFiService extends EventEmitter {
       return new Promise((resolve, reject) => {
         const socket = TcpSocket.createConnection({
           port: serverPort,
-          host: serverHost
+          host: serverHost,
+          // BUG-017: the adapter's Wi-Fi has no internet; without this, Android may route the
+          // socket over mobile data (the default network) and never reach the adapter.
+          interface: 'wifi'
         }, () => {
           // Connection callback
 
