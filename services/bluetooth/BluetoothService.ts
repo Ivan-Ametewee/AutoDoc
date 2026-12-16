@@ -62,11 +62,16 @@ class BluetoothService extends EventEmitter {
     }
 
     try {
-      const permissions = [
-        PermissionsAndroid.PERMISSIONS.BLUETOOTH_CONNECT,
-        PermissionsAndroid.PERMISSIONS.BLUETOOTH_SCAN,
-        PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
-      ];
+      // BUG-016: BLUETOOTH_CONNECT/SCAN exist only from Android 12 (API 31); older versions deny them
+      // without asking, so there only location (needed for discovery) is requested.
+      const permissions =
+        Number(Platform.Version) >= 31
+          ? [
+              PermissionsAndroid.PERMISSIONS.BLUETOOTH_CONNECT,
+              PermissionsAndroid.PERMISSIONS.BLUETOOTH_SCAN,
+              PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION,
+            ]
+          : [PermissionsAndroid.PERMISSIONS.ACCESS_FINE_LOCATION];
 
       const granted = await PermissionsAndroid.requestMultiple(permissions);
       const allGranted = Object.values(granted).every(
