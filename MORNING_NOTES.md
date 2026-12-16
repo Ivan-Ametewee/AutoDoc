@@ -1,3 +1,21 @@
+# Night update (2026-12-16)
+
+**Your answers applied:**
+1. `cb92073` left as it is. No attribution in any commit since (checked on each one), and the rule is saved as a Claude memory for future sessions.
+2. `origin` now points to `https://github.com/Ivan-Ametewee/AutoDoc.git` (fetch and push work).
+3. REF-042: deleted all of them. The count was 29, not 28 (my audit miscounted the template hooks). `tsc` errors went from 8 to 1 (the old TD-023 one).
+4. TD-022 part 2, option (a): headers on Settings, Alerts, Reports, Vehicle Profile, Dashboard, Diagnostics and History now sit below the Android status bar. Before, the back arrow on Settings sat on the clock, and "Clear All" on Alerts covered the status icons. New helper `utils/statusBar.ts` with 3 tests. Checked all 7 screens on the emulator. iOS is unchanged.
+
+**Tests:** 107/107, 12 suites.
+
+**Not finished: release build (REF-029).** I closed the emulator and Metro, so it had 3.7 GB free. It still ran out during the JS bundling step, and Claude Code stopped it. Every step before that passed with no errors. Claude Code's guard says not to restart a stopped build on my own, and your OK covered the emulator, so I left it. To finish it, close VS Code and the browsers and run: `cd android; .\gradlew assembleRelease -PreactNativeArchitectures=x86_64`.
+
+**Emulator:** at 1.5 GB it froze constantly (System UI not responding), so I use 2 GB. I also turned off Digital Wellbeing on the emulator only, to save memory. "Bluetooth keeps stopping" pop-ups come from the emulator's own Bluetooth service, not from AutoDoc.
+
+**Question for you:** `expo-haptics` and `expo-symbols` are now unused (only the deleted template files used them). Should I remove them from `package.json`? That's a dependency change, so I'm asking first.
+
+---
+
 # Evening update (2026-12-15, day session)
 
 Your answers were applied, and everything below is pushed to `origin/trial`:
