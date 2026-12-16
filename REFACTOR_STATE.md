@@ -771,6 +771,13 @@ Four files are now confirmed or strongly suspected dead for the **same underlyin
 - Verification: `npm test` 110/110 (13 suites); `tsc` only TD-023. Real-device check pending.
 - Commit message: `fix(wifi): open the adapter socket on the Wi-Fi network (BUG-017)`
 
+### REF-029: release build for real-device testing
+- Status: DONE (2026-12-16), on the user's request ("make sure everything is in place to test the real bluetooth and wifi ... especially the apk").
+- Command (emulator and Metro stopped first; the two earlier attempts were stopped by Claude Code's low-memory guard during JS bundling): `cd android; ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a,x86_64 --max-workers=2`. BUILD SUCCESSFUL in 33 min (JS bundle: 1380 modules, 139 s). Gradle daemon stopped afterwards.
+- Output: `android/app/build/outputs/apk/release/app-release.apk` (67 MB), copied to `dist/AutoDoc-release-bedfc64.apk` (`dist/` is gitignored). Contents checked with `aapt`/`apksigner`: `assets/index.android.bundle` present (runs without Metro); native libs for `arm64-v8a` (real phones) and `x86_64` (emulator); minSdk 24, target/compile 36; permissions include `ACCESS_FINE_LOCATION`, `BLUETOOTH`/`BLUETOOTH_ADMIN` (max SDK 30), `BLUETOOTH_SCAN`, `BLUETOOTH_CONNECT`, `ACCESS_WIFI_STATE`, `CHANGE_WIFI_STATE`, `INTERNET`. Signed with the **debug keystore** (`CN=Android Debug`): fine for sideloading, not for the Play Store (a real upload key is a later task). versionCode 1 / 1.0.0.
+- Emulator check (API 34, Metro off, app data cleared): app starts from the embedded bundle; location dialog, then the Android 12+ "Nearby devices" dialog; all three permissions granted; connection screen shown; "Connect via Bluetooth" opens "Select a Bluetooth Device / Scanning for devices..." with no ReactNativeJS errors (only the known `SafeAreaView` deprecation warning, TD-022). The emulator has no usable Bluetooth ("Bluetooth keeps stopping" is its own service), so the scan result itself needs a real phone. The PC then ran out of memory (System UI ANRs, commands taking 10-25 min) and the emulator was stopped.
+- Not covered by this build check: `NEARBY_WIFI_DEVICES` is requested by `WiFiService` on Android 13+ but not declared, so it is denied silently; `WiFiService` ignores the result, and Wi-Fi scanning/joining works with `ACCESS_FINE_LOCATION`, so no change made.
+
 ### HANDOVER: remaining work passed to Claude Code in the user's editor (2026-12-14)
 - Up to and including REF-024 the refactor was run in a chat session that handed the user scripts to run; from here on the assistant works directly in the repo (it can edit files, run `npm test`, and edit this file itself). This file, `CLAUDE.md` and the two analysis documents (`DTC_SCANNING_ANALYSIS.md`, `ELM327_REFACTOR_SUMMARY.md`) are the only memory — a handover prompt was prepared (`HANDOVER_PROMPT.md`).
 - State at handover: Phases 0–4 complete, Phase 5 partly done (REF-024 committed); BUG-012 (dark-mode Dashboard cards) proposed but NOT yet applied; REF-025, REF-026, Phase 8 housekeeping, Phase 7 and Phase 9 remain. 93/93 tests.
@@ -819,7 +826,7 @@ See the **CURRENT TASK** block at the end of this file and the progress snapshot
 | Phase 6 — Component/UI | NOT SCOPED |
 | Phase 7 — Native/infrastructure | INSPECTED — permissions OK via library manifests; TD-024 resolved (`newArchEnabled` = true everywhere) |
 | Phase 8 — Cleanup (REF-015B, 027, 028, 034) | COMPLETE — REF-015B, REF-027, REF-028, REF-034 done |
-| Phase 9 — Final verification (REF-029, 030) | PARTIAL — debug build + emulator smoke test done; release build and full manual pass remain |
+| Phase 9 — Final verification (REF-029, 030) | PARTIAL — release APK built and checked on the emulator (REF-029 done 2026-12-16); demo-mode pass done; real Bluetooth/Wi-Fi hardware test remains (user, real phone) |
 
 **Test suite:** 107 tests, 12 suites (74 OBD-layer characterization + 9 `OBDIIService.startLiveData`/PID lists + 5 `DatabaseService` + 5 `dataReducer` + 7 `connectionReducer` + 2 `SettingsService` + 2 `BluetoothService` startup/BUG-013).
 Also fixed tonight: BUG-013. New, not fixed: BUG-014.
@@ -1014,4 +1021,4 @@ The refactor deliberately did not build new behavior. These items are the work t
 
 **Done 2026-12-16 (user OK):** REF-043 removed the unused `expo-haptics` / `expo-symbols` packages.
 
-**SUGGESTED NEXT (in order):** (TD-025 investigated, REF-042 done, TD-022 part 2 done) -> finish REF-030 manual pass and REF-029 release build -> parked items (REF-039, `npm audit`, TD-021, Sec. 11 incl. the user's alerts + notifications feature).
+**SUGGESTED NEXT (in order):** (TD-025 investigated, REF-042, REF-043, BUG-016, BUG-017 and REF-029 done) -> user tests the release APK with a real adapter (Bluetooth and Wi-Fi; steps in MORNING_NOTES.md) -> fix what that finds -> parked items (REF-039, `npm audit`, TD-021, Sec. 11 incl. the user's alerts + notifications feature).

@@ -1,3 +1,39 @@
+# Morning update (2026-12-16): ready for real-phone testing
+
+**Done and pushed to `origin/trial`:**
+- `6afd9a6` REF-043: removed `expo-haptics` and `expo-symbols`. (`expo-symbols` stays installed as a part of `expo-router`; only our direct dependency is gone.)
+- `c1a7a00` **BUG-016 (new):** Bluetooth could never start on Android 11 or older. The app asked for the Android 12 Bluetooth permissions, which older phones refuse without even showing a dialog. It now asks only for location there. Android 12+ is unchanged.
+- `bedfc64` **BUG-017 (new):** the Wi-Fi adapter socket now explicitly uses the Wi-Fi network. Adapter Wi-Fi has no internet, and with mobile data on, Android can send the connection out over mobile data. On Android 10+ the Wi-Fi library already handled this, so this mainly helps older phones.
+- REF-029: **the release APK is built.** Tests 110/110 (13 suites).
+
+**The APK:** `C:\simulate\dist\AutoDoc-release-bedfc64.apk` (67 MB). It contains the app's JavaScript, so it runs without the PC or Metro. It works on Android 7 and newer. It's signed with the debug key, so Android may warn that it's from an unknown source; that's expected. (For the Play Store you'd need your own signing key, a later task.)
+I installed it on the emulator: it starts, asks for location, then "Nearby devices" (Bluetooth), and opens the Bluetooth device screen without errors. The emulator has no real Bluetooth, so the actual connection needs your phone.
+
+**Getting it onto your phone (any one):**
+- USB cable: copy the APK into the phone's Download folder, then open it in the Files app.
+- Google Drive or email it to yourself, then open it on the phone.
+- With USB debugging on: `adb install -r dist\AutoDoc-release-bedfc64.apk`
+Android will ask to allow installing from that app (Files/Drive/Chrome); allow it once. If the old development build is installed, this one replaces it (same signature), and its saved data stays.
+
+**Test steps, Bluetooth (classic ELM327):**
+1. First pair the adapter in Android Settings > Bluetooth (PIN is usually 1234 or 0000). The app lists only **paired** devices; it doesn't search for new ones.
+2. Ignition on, adapter in the OBD port, open AutoDoc > Connect via Bluetooth. Allow location and "Nearby devices" when asked.
+3. Pick the adapter. The Dashboard should start showing live data.
+Note: the list only shows names that look like an OBD adapter (contain OBD, ELM, car, scan, Vgate, etc.). If yours is missing, tell me its exact name. BLE-only adapters (some "iOS compatible" ones) won't work: the app uses classic Bluetooth.
+
+**Test steps, Wi-Fi ELM327:**
+1. Turn on **Location** in quick settings. Android refuses Wi-Fi scanning and joining without it.
+2. Ignition on, adapter plugged in, open AutoDoc > Connect via Wi-Fi, allow location.
+3. Pick the adapter network (e.g. "WiFi_OBDII"). Android 10+ shows a "Connect to device" dialog; accept it.
+4. The app connects to 192.168.0.10, port 35000 (the usual default). Only open (no-password) adapter networks work for now: the app always sends an empty password.
+Same name filter as Bluetooth: names like "V-LINK" won't show up; tell me if yours is missing.
+
+**If something fails:** note the phone model and Android version, what the screen said, and which step failed. If you can connect the phone by USB, `adb logcat -s ReactNativeJS:*` while reproducing gives me the app's own log.
+
+**Emulator:** I stopped it after the test, because the PC ran out of memory (simple commands took 25 minutes). It can be restarted any time.
+
+---
+
 # Night update (2026-12-16)
 
 **Your answers applied:**
