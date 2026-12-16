@@ -737,7 +737,7 @@ Four files are now confirmed or strongly suspected dead for the **same underlyin
 - Evidence before deleting: ripgrep over the repo outside the deleted paths (and outside `android/`, `ios/`, `*.md`) for every file name and folder; only false positives (`useColorScheme` imported from `react-native` in `app/index.tsx` and `contexts/ThemeContext.tsx`; `connectionStatus` variables; the old listing `project_tree.txt`).
 - Deleted with `git rm` (tracked, recoverable): see Sec. 10. Folders `components/{ui,charts,common,connection,gauges}` and `constants/` are gone; `components/` now holds only `fraud/`, `hooks/` only `useLiveOBDData.ts`.
 - Verification: `npm test` 104/104 (11 suites); `npx tsc --noEmit` 8 errors -> 1 (TD-023 only).
-- Follow-up (not done, needs the user: dependency change): `expo-haptics` and `expo-symbols` are now unused by app code (only the deleted files used them). `project_tree.txt` is a stale listing.
+- Follow-up: `expo-haptics` and `expo-symbols` were then unused by app code; removed in REF-043. `project_tree.txt` is a stale listing.
 
 ### TD-022 (part 2): keep screen headers below the Android status bar
 - Status: DONE (2026-12-16), user chose option (a) (per-screen padding, no library change).
@@ -745,6 +745,13 @@ Four files are now confirmed or strongly suspected dead for the **same underlyin
 - Change: new `utils/statusBar.ts` exports `ANDROID_STATUS_BAR_HEIGHT` (`StatusBar.currentHeight ?? 0` on Android, 0 on iOS), with `__tests__/utils/statusBar.test.ts` (3 tests, red before the module existed). Header screens (`settings`, `alerts`, `reports`, `vehicle-profile`): `header.paddingTop = <its paddingVertical> + ANDROID_STATUS_BAR_HEIGHT`, so the header background extends behind the status bar. Container-padded tab screens (`dashboard`, `diagnostics`, `history`): `container.paddingTop = Math.max(20, ANDROID_STATUS_BAR_HEIGHT)` (no change on devices whose status bar is <= 20 dp). iOS layout unchanged (value 0). Not touched: `index.tsx` (paddingTop 60, already clear), `fraud-detection.tsx` (unreachable, Sec. 11), the BUG-015 modal (already fixed its own way).
 - Verification: `npm test` 107/107 (12 suites); `tsc` only TD-023; emulator on a fresh bundle: all 7 screens' headers below the status bar (screenshots), no ReactNativeJS errors.
 - Commit message: `fix(ui): keep screen headers below the Android status bar (TD-022)`
+
+### REF-043: remove the unused `expo-haptics` and `expo-symbols` dependencies
+- Status: DONE (2026-12-16), on the user's explicit OK ("Remove the unused packages").
+- Evidence: ripgrep outside `node_modules`/`android` build output finds no import of either package (only `package.json`, `package-lock.json` and these notes). `app.json` has no plugin entry for either.
+- Change: `npm uninstall expo-haptics expo-symbols --legacy-peer-deps`. Diff: 2 lines in `package.json`, 2 root entries plus the `node_modules/expo-haptics` block in `package-lock.json`. `expo-symbols` stays installed as a dependency of `expo-router` (its own `dependencies`), so only our direct dependency on it is gone. CRLF kept.
+- Verification: `npm test` 107/107 (12 suites); `tsc` only TD-023.
+- Commit message: `chore(deps): remove unused expo-haptics and expo-symbols (REF-043)`
 
 ### HANDOVER: remaining work passed to Claude Code in the user's editor (2026-12-14)
 - Up to and including REF-024 the refactor was run in a chat session that handed the user scripts to run; from here on the assistant works directly in the repo (it can edit files, run `npm test`, and edit this file itself). This file, `CLAUDE.md` and the two analysis documents (`DTC_SCANNING_ANALYSIS.md`, `ELM327_REFACTOR_SUMMARY.md`) are the only memory — a handover prompt was prepared (`HANDOVER_PROMPT.md`).
@@ -987,6 +994,6 @@ The refactor deliberately did not build new behavior. These items are the work t
 
 **Answered (evening 2026-12-15):** leave `cb92073` as is, no attribution in future commits (also saved as a Claude memory); `origin` now points to `Ivan-Ametewee/AutoDoc.git`; REF-042 approved and done; TD-022 part 2 = option (a), per-screen `StatusBar.currentHeight` padding. Previously open question: commit `cb92073` (BUG-012, already pushed) still carries a `Co-Authored-By` trailer from before attribution was disabled; removing it needs a history rewrite + force-push of `trial` — only on the user's explicit OK. Also: GitHub reports the repo moved to `Ivan-Ametewee/AutoDoc.git` (old URL redirects; remote not changed).
 
-**Possible follow-up for the user:** remove the now-unused `expo-haptics` / `expo-symbols` packages (dependency change).
+**Done 2026-12-16 (user OK):** REF-043 removed the unused `expo-haptics` / `expo-symbols` packages.
 
 **SUGGESTED NEXT (in order):** (TD-025 investigated, REF-042 done, TD-022 part 2 done) -> finish REF-030 manual pass and REF-029 release build -> parked items (REF-039, `npm audit`, TD-021, Sec. 11 incl. the user's alerts + notifications feature).
