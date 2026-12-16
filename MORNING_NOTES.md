@@ -8,6 +8,8 @@
 
 **Tests:** 107/107, 12 suites.
 
+**Also checked (REF-030):** Settings > Export > Complete data writes the JSON file and opens the share sheet. With that, every screen reachable in demo mode has been walked. What's left is real Bluetooth/Wi-Fi hardware, which needs your phone and adapter.
+
 **Not finished: release build (REF-029).** I closed the emulator and Metro, so it had 3.7 GB free. It still ran out during the JS bundling step, and Claude Code stopped it. Every step before that passed with no errors. Claude Code's guard says not to restart a stopped build on my own, and your OK covered the emulator, so I left it. To finish it, close VS Code and the browsers and run: `cd android; .\gradlew assembleRelease -PreactNativeArchitectures=x86_64`.
 
 **Emulator:** at 1.5 GB it froze constantly (System UI not responding), so I use 2 GB. I also turned off Digital Wellbeing on the emulator only, to save memory. "Bluetooth keeps stopping" pop-ups come from the emulator's own Bluetooth service, not from AutoDoc.
