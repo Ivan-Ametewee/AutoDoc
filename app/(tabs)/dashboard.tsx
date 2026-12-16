@@ -12,6 +12,7 @@ import {
   ActivityIndicator,
   SafeAreaView,
 } from 'react-native';
+import { ANDROID_STATUS_BAR_HEIGHT } from '../../utils/statusBar';
 import { useThemedStyles } from '../../contexts/ThemeContext';
 
 // Import the single source of truth for all OBD interactions
@@ -408,7 +409,7 @@ const createStyles = (theme: any) => StyleSheet.create({
   container: {
     flex: 1,
     backgroundColor: theme.colors.background,
-    paddingTop: 20,
+    paddingTop: Math.max(20, ANDROID_STATUS_BAR_HEIGHT), // TD-022: start below the Android status bar
   },
   centered: {
     justifyContent: 'center',

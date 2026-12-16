@@ -16,6 +16,7 @@ import {
   ViewStyle,
   SafeAreaView,
 } from 'react-native';
+import { ANDROID_STATUS_BAR_HEIGHT } from '../../utils/statusBar';
 import { useTheme, useThemedStyles } from '../../contexts/ThemeContext';
 
 interface DiagnosticSession {
@@ -929,6 +930,7 @@ const createStyles = (theme: any) => StyleSheet.create<Styles>({
     flex: 1,
     backgroundColor: theme.colors.background,
     paddingVertical: 20,
+    paddingTop: Math.max(20, ANDROID_STATUS_BAR_HEIGHT), // TD-022: start below the Android status bar
   },
   header: {
     flexDirection: 'row',

@@ -14,6 +14,7 @@ import {
   Share,
   SafeAreaView,
 } from 'react-native';
+import { ANDROID_STATUS_BAR_HEIGHT } from '../../utils/statusBar';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 import SettingsService, { AppSettings, SettingKey } from '../../services/settings/SettingsService';
@@ -759,6 +760,7 @@ const createStyles = (theme: any) => StyleSheet.create({
     alignItems: 'center',
     paddingHorizontal: 16,
     paddingVertical: 12,
+    paddingTop: 12 + ANDROID_STATUS_BAR_HEIGHT, // TD-022: start below the Android status bar
     backgroundColor: theme.colors.headerBackground,
     borderBottomWidth: 1,
     borderBottomColor: theme.colors.border,

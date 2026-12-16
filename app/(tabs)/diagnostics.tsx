@@ -13,6 +13,7 @@ import {
   Platform,
   StatusBar,
 } from 'react-native';
+import { ANDROID_STATUS_BAR_HEIGHT } from '../../utils/statusBar';
 import { router, useFocusEffect } from 'expo-router';
 import { Ionicons } from '@expo/vector-icons';
 import { useTheme, useThemedStyles } from '../../contexts/ThemeContext';
@@ -965,6 +966,7 @@ const createStyles = (theme: any) => StyleSheet.create({
     flex: 1,
     backgroundColor: theme.colors.background,
     paddingVertical: 20,
+    paddingTop: Math.max(20, ANDROID_STATUS_BAR_HEIGHT), // TD-022: start below the Android status bar
   },
   header: {
     flexDirection: 'row',

@@ -16,6 +16,7 @@ import {
   AppState,
   SafeAreaView,
 } from 'react-native';
+import { ANDROID_STATUS_BAR_HEIGHT } from '../utils/statusBar';
 import { Ionicons } from '@expo/vector-icons';
 import { useRouter } from 'expo-router';
 
@@ -815,6 +816,7 @@ const styles = StyleSheet.create({
     justifyContent: 'space-between',
     paddingHorizontal: 16,
     paddingVertical: 12,
+    paddingTop: 12 + ANDROID_STATUS_BAR_HEIGHT, // TD-022: start below the Android status bar
     backgroundColor: '#fff',
     borderBottomWidth: 1,
     borderBottomColor: '#e0e0e0',
