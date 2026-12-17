@@ -1028,4 +1028,6 @@ The refactor deliberately did not build new behavior. These items are the work t
 
 **Done 2026-12-16 (user OK):** REF-043 removed the unused `expo-haptics` / `expo-symbols` packages.
 
-**SUGGESTED NEXT (in order):** (TD-025 investigated, REF-042, REF-043, BUG-016, BUG-017 and REF-029 done) -> user tests the release APK with a real adapter (Bluetooth and Wi-Fi; steps in MORNING_NOTES.md) -> fix what that finds -> parked items (REF-039, `npm audit`, TD-021, Sec. 11 incl. the user's alerts + notifications feature).
+**Real-phone test done (2026-12-17):** Wi-Fi adapter only listed after joining it in Android settings; slow first values; values not updating; Bluetooth adapter not visible even in Android settings. TD-023 fixed and stale register rows refreshed (`cbe1a55`). The refactor is complete apart from parked items, so behaviour work is planned in **`BEHAVIOR_CHANGE_PLAN.md`** (draft, awaiting the user's review and answers to its Sec. 9 questions).
+
+**SUGGESTED NEXT (in order):** user reviews `BEHAVIOR_CHANGE_PLAN.md` -> Phase A (connection log) -> parked items (REF-039, `npm audit`, TD-021, Sec. 11 incl. the user's alerts + notifications feature).
