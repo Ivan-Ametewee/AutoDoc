@@ -13,7 +13,7 @@ export interface PIDDefinition {
   min?: number;
   max?: number;
   parse: (bytes: number[]) => number | string;
-  intervalId?: NodeJS.Timeout; // Used internally for polling
+  intervalId?: ReturnType<typeof setInterval>; // Used internally for polling
   manufacturer?: string; // NEW: For manufacturer-specific PIDs
   vehicleTypes?: string[]; // NEW: Specific vehicle models/years this applies to
 }
